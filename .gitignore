@@ -1,0 +1,28 @@
+# Secrets
+.env
+.streamlit/secrets.toml
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Streamlit / local state
+.streamlit/credentials.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated exports / logs
+*.log
+*.xlsx
+*.csv
