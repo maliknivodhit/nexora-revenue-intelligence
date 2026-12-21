@@ -159,7 +159,30 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible {outline:2px s
 [data-testid="stStatusWidget"] {background:#101c2d!important;border:1px solid #2a3c55!important;border-radius:10px!important;}
 [data-testid="stAlert"] {border-radius:10px!important;}
 
-@media(max-width:900px){.block-container{padding:1rem 1rem 2rem}.nx-page-title{font-size:1.3rem}.nx-kpi{min-height:138px;height:138px}.nx-kpi-value{font-size:1.45rem}.nx-updated{text-align:left}}
+@media(max-width:1100px){
+ .block-container{padding:1.35rem 1.2rem 2rem}
+ .nx-kpi{min-height:142px;height:142px}
+ .nx-kpi-value{font-size:1.52rem}
+}
+@media(max-width:900px){
+ .block-container{padding:1rem .85rem 1.8rem}
+ .nx-page-title{font-size:1.3rem}
+ .nx-kpi{min-height:132px;height:132px;padding:13px}
+ .nx-kpi-value{font-size:1.4rem}
+ .nx-updated{text-align:left;white-space:normal}
+ .nx-loader-panel{padding:32px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+[data-testid="stMetric"]{
+ background:linear-gradient(145deg,#142238,#101b2b);
+ border:1px solid var(--border);border-radius:12px;padding:12px 14px;
+}
+[data-testid="stMetricLabel"]{color:var(--muted)!important;font-weight:650}
+[data-testid="stMetricValue"]{color:#F8FAFC!important;font-variant-numeric:tabular-nums}
+[data-testid="stDataFrame"]{background:var(--surface)!important}
+
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
@@ -186,6 +209,14 @@ def style_fig(fig, height=320):
     fig.update_xaxes(gridcolor="rgba(148,163,184,.12)", zeroline=False, color="#CBD5E1", automargin=True)
     fig.update_yaxes(gridcolor="rgba(148,163,184,.12)", zeroline=False, color="#CBD5E1", automargin=True)
     return fig
+
+
+def display_value(value, fallback=UNASSIGNED):
+    """Render missing scalar values consistently in detail views."""
+    try:
+        return fallback if pd.isna(value) else str(value)
+    except (TypeError, ValueError):
+        return str(value)
 
 
 def money_compact(value, symbol="Unspecified"):
@@ -291,10 +322,11 @@ try:
     data = load_data(db_url)
 except Exception as exc:
     loading_slot.empty()
-    st.error("NEXORA could not reach the database. Your database and records have not been changed.")
-    st.caption("Check that DATABASE_URL is current, the Neon project is awake, and the network is available.")
-    with st.expander("Technical details"):
-        st.code(f"{type(exc).__name__}: {str(exc)[:700]}")
+    st.error("NEXORA could not load the database. Your database and records have not been changed.")
+    st.caption("Check the configured DATABASE_URL, Neon availability and Streamlit app logs. Credentials are not displayed here.")
+    with st.expander("Diagnostic information"):
+        st.code(f"Error type: {type(exc).__name__}")
+        st.caption("For the full traceback, open Manage app → Logs in Streamlit Community Cloud.")
     if st.button("Retry connection", type="primary", icon=":material/refresh:"):
         load_data.clear()
         st.rerun()
@@ -692,7 +724,9 @@ if page == "Overview":
                 st.session_state["nx_ai_source_page"] = "Overview"
                 st.success("AI insight report generated for the current filters.")
         except Exception as exc:
-            st.error(f"AI analysis failed: {exc}")
+            st.error("AI analysis could not be completed. Check that GEMINI_API_KEY is valid and review the Streamlit app logs.")
+            with st.expander("AI diagnostic information"):
+                st.code(f"Error type: {type(exc).__name__}")
     if st.session_state.get("nx_ai_report") and st.session_state.get("nx_ai_scope") == scope_signature:
         with st.expander("Latest AI insight report · current filters", expanded=True):
             st.markdown(st.session_state["nx_ai_report"])
@@ -792,13 +826,13 @@ elif page == "Opportunity Explorer":
         record = exp.loc[exp["opportunity_id"].astype(str).eq(selected_id)].iloc[0]
         with st.expander(f"Opportunity detail · {selected_id}", expanded=True):
             d1, d2, d3 = st.columns(3)
-            d1.write(f"**Account:** {record['account'] if pd.notna(record['account']) else UNASSIGNED}")
-            d2.write(f"**Product:** {record['product']}")
-            d3.write(f"**Stage:** {record['deal_stage']}")
-            d1.write(f"**Representative:** {record['sales_agent']}")
-            d2.write(f"**Manager:** {record['manager']}")
-            d3.write(f"**Region:** {record['regional_office']}")
-            d1.write(f"**Sector:** {record['sector_display']}")
+            d1.write(f"**Account:** {display_value(record['account'])}")
+            d2.write(f"**Product:** {display_value(record['product'])}")
+            d3.write(f"**Stage:** {display_value(record['deal_stage'])}")
+            d1.write(f"**Representative:** {display_value(record['sales_agent'])}")
+            d2.write(f"**Manager:** {display_value(record['manager'])}")
+            d3.write(f"**Region:** {display_value(record['regional_office'])}")
+            d1.write(f"**Sector:** {display_value(record['sector_display'])}")
             d2.write(f"**Close date:** {record['close_date'].date() if pd.notna(record['close_date']) else 'Not recorded'}")
             d3.write(f"**Close value:** {record['close_value']:,.2f}" if pd.notna(record["close_value"]) else "**Close value:** Not recorded")
 
@@ -824,7 +858,9 @@ elif page == "AI Insights":
                 st.session_state["nx_ai_scope"] = scope_signature
                 st.success(f"AI report generated for {len(filtered):,} filtered opportunities.")
         except Exception as exc:
-            st.error(f"AI analysis failed: {exc}")
+            st.error("AI analysis could not be completed. Check that GEMINI_API_KEY is valid and review the Streamlit app logs.")
+            with st.expander("AI diagnostic information"):
+                st.code(f"Error type: {type(exc).__name__}")
     if st.session_state.get("nx_ai_report") and st.session_state.get("nx_ai_scope") == scope_signature:
         st.markdown("### Latest AI analysis · current filters")
         st.markdown(st.session_state["nx_ai_report"])
@@ -894,7 +930,7 @@ if page in ["Overview", "Sales Team", "Product & Accounts"] and not filtered.emp
 # Footer
 # ------------------------------
 st.markdown(
-    '<div class="nx-footer">NEXORA Revenue Intelligence · v10.0 · Source: historical CRM sales opportunities dataset · '
+    '<div class="nx-footer">NEXORA Revenue Intelligence · v11.0 · Source: historical CRM sales opportunities dataset · '
     'Independent portfolio project; historical records are not live company performance.</div>',
     unsafe_allow_html=True,
 )
