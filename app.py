@@ -123,7 +123,7 @@ input,textarea{color:var(--ink)!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 """
-st.markdown(CSS, unsafe_allow_html=True)st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(CSS, unsafe_allow_html=True)
 
 # ------------------------------
 # Persistent horizontal workspace navigation
