@@ -54,11 +54,8 @@ h3{font-size:1.02rem!important;font-weight:700!important}
 p,li,label,[data-testid="stMarkdownContainer"]{color:var(--soft)}
 [data-testid="stCaptionContainer"],.stCaption{color:var(--muted)!important}
 hr{border-color:var(--line)!important}
-/* Minimal application chrome: keep the workspace clean and distraction-free. */
-header[data-testid="stHeader"],[data-testid="stToolbar"],
-#MainMenu,footer,[data-testid="stDecoration"]{display:none!important}
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapseButton"]{visibility:visible!important;opacity:1!important}
+/* Keep Streamlit's native app header and sidebar controls intact.
+   The sidebar starts expanded and remains in the normal Streamlit layout. */
 [data-testid="stSidebar"]{
  background:linear-gradient(180deg,#0D192A 0%,#0A1422 100%)!important;
  border-right:1px solid var(--line)!important;
@@ -174,6 +171,43 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 </style>
 """
 st.markdown(CSS, unsafe_allow_html=True)
+
+// ------------------------------
+ // Persistent workspace navigation
+ // Render this BEFORE database loading so navigation remains visible
+ // even when Neon is temporarily unavailable.
+ // ------------------------------
+ if "nx_page" not in st.session_state:
+     st.session_state["nx_page"] = "Overview"
+
+ st.sidebar.markdown(
+     '<p class="nx-brand">NEX<span>O</span>RA</p><p class="nx-brand-sub">Revenue Intelligence</p>',
+     unsafe_allow_html=True,
+ )
+ st.sidebar.caption("Historical CRM analytics workspace")
+ st.sidebar.divider()
+ st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
+ nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
+ if st.session_state["nx_page"] not in nav_items:
+     st.session_state["nx_page"] = "Overview"
+ nav_icons = {
+     "Overview": ":material/dashboard:",
+     "Sales Team": ":material/groups:",
+     "Product & Accounts": ":material/inventory_2:",
+     "Opportunity Explorer": ":material/manage_search:",
+     "AI Insights": ":material/auto_awesome:",
+ }
+ for nav_item in nav_items:
+     if st.sidebar.button(
+         nav_item,
+         key=f"nx_nav_{nav_items.index(nav_item)}",
+         type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
+         icon=nav_icons[nav_item],
+         use_container_width=True,
+     ):
+         st.session_state["nx_page"] = nav_item
+         st.rerun()
+ page = st.session_state["nx_page"]
 
 # ------------------------------
 # Plotly theme and reusable helpers
@@ -362,40 +396,8 @@ if data.empty:
     st.stop()
 
 # ------------------------------
-# Sidebar navigation and filters
+# Sidebar filters (navigation is rendered above database loading)
 # ------------------------------
-if "nx_page" not in st.session_state:
-    st.session_state["nx_page"] = "Overview"
-
-st.sidebar.markdown(
-    '<p class="nx-brand">NEX<span>O</span>RA</p><p class="nx-brand-sub">Revenue Intelligence</p>',
-    unsafe_allow_html=True,
-)
-st.sidebar.caption("Historical CRM analytics workspace")
-st.sidebar.divider()
-st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
-nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
-if st.session_state["nx_page"] not in nav_items:
-    st.session_state["nx_page"] = "Overview"
-nav_icons = {
-    "Overview": ":material/dashboard:",
-    "Sales Team": ":material/groups:",
-    "Product & Accounts": ":material/inventory_2:",
-    "Opportunity Explorer": ":material/manage_search:",
-    "AI Insights": ":material/auto_awesome:",
-}
-for nav_item in nav_items:
-    if st.sidebar.button(
-        nav_item,
-        key=f"nx_nav_{nav_items.index(nav_item)}",
-        type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
-        icon=nav_icons[nav_item],
-        use_container_width=True,
-    ):
-        st.session_state["nx_page"] = nav_item
-        st.rerun()
-page = st.session_state["nx_page"]
-
 st.sidebar.divider()
 st.sidebar.markdown('<div class="nx-side-label">Global filters</div>', unsafe_allow_html=True)
 st.sidebar.caption("Selections apply across every workspace.")
