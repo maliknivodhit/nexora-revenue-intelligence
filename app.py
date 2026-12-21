@@ -395,7 +395,6 @@ with st.container(border=True):
             st.rerun()
 
 # ------------------------------
-# Apply global filters# ------------------------------
 # Apply global filters
 # ------------------------------
 base_filter = (
@@ -547,7 +546,6 @@ if filtered.empty:
     st.stop()
 
 # ------------------------------
-# Charts# ------------------------------
 # Charts
 # ------------------------------
 def stage_chart(frame):
@@ -605,7 +603,6 @@ def revenue_trend(frame):
     return fig
 
 # ------------------------------
-# Overview# ------------------------------
 # Overview
 # ------------------------------
 if page == "Overview":
@@ -659,7 +656,7 @@ if page == "Overview":
         else:
             st.info("No regional performance data for this selection.")
 
-    st.subheader("Monthly Conversion Trend")    st.subheader("Monthly Conversion Trend")
+    st.subheader("Monthly Conversion Trend")
     closed_months = filtered[
         filtered["close_date"].notna() & filtered["deal_stage"].isin(["Won", "Lost"])
     ].copy()
