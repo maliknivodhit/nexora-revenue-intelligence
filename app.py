@@ -782,36 +782,37 @@ if page == "Overview":
             )
     st.caption("Missing values are retained, not imputed. Undated records are included only in the full available date-range view.")
 
-    st.markdown('<div class="nx-ai-card">', unsafe_allow_html=True)
-    st.subheader("AI Revenue Analyst")
-    st.caption("Generate a report using exactly the records selected by the global filters.")
-    ai_actions = st.columns([1.05, 1, 1, 1], gap="small", vertical_alignment="center")
-    ai_prompts = ["Explain monthly revenue dips", "Top product concentration risks", "Won vs. Lost cycle drivers"]
-    ai_focuses = [
-        "Explain monthly won-revenue dips and changes using the month-by-month revenue series; distinguish observed patterns from unsupported causes.",
-        "Assess product revenue concentration, top-product contribution and portfolio exposure using only the selected records.",
-        "Compare Won versus Lost sales-cycle medians and distributions; identify observed differences without asserting unsupported causality.",
-    ]
-    def run_overview_ai(focus=None):
-        try:
-            report = generate_ai_report(filtered, focus=focus)
-            if report:
-                st.session_state["nx_ai_report"] = report
-                st.session_state["nx_ai_scope"] = scope_signature
-                st.session_state["nx_ai_source_page"] = "Overview"
-                st.success("AI insight report generated for the current filters.")
-        except Exception as exc:
-            st.error("AI analysis could not be completed. Check that GEMINI_API_KEY is valid and review the Streamlit app logs.")
-            with st.expander("AI diagnostic information"):
-                st.code(f"Error type: {type(exc).__name__}")
-    with ai_actions[0]:
-        if st.button("Generate AI Insights", type="primary", key="overview_ai_button", icon=":material/auto_awesome:", use_container_width=True):
-            run_overview_ai()
-    for idx, (label, focus) in enumerate(zip(ai_prompts, ai_focuses), start=1):
-        with ai_actions[idx]:
-            if st.button(label, key=f"nx_ai_quick_{idx}", help="Generate a focused summary from the current filtered dataset.", use_container_width=True):
-                run_overview_ai(focus)
-    st.markdown('</div>', unsafe_allow_html=True)
+    with st.container(border=True):
+        st.markdown('<div class="nx-ai-marker"></div>', unsafe_allow_html=True)
+        st.subheader("AI Revenue Analyst")
+        st.caption("Generate a report using exactly the records selected by the global filters.")
+        ai_actions = st.columns([1.05, 1, 1, 1], gap="small", vertical_alignment="center")
+        ai_prompts = ["Explain monthly revenue dips", "Top product concentration risks", "Won vs. Lost cycle drivers"]
+        ai_focuses = [
+            "Explain monthly won-revenue dips and changes using the month-by-month revenue series; distinguish observed patterns from unsupported causes.",
+            "Assess product revenue concentration, top-product contribution and portfolio exposure using only the selected records.",
+            "Compare Won versus Lost sales-cycle medians and distributions; identify observed differences without asserting unsupported causality.",
+        ]
+        def run_overview_ai(focus=None):
+            try:
+                report = generate_ai_report(filtered, focus=focus)
+                if report:
+                    st.session_state["nx_ai_report"] = report
+                    st.session_state["nx_ai_scope"] = scope_signature
+                    st.session_state["nx_ai_source_page"] = "Overview"
+                    st.success("AI insight report generated for the current filters.")
+            except Exception as exc:
+                st.error("AI analysis could not be completed. Check that GEMINI_API_KEY is valid and review the Streamlit app logs.")
+                with st.expander("AI diagnostic information"):
+                    st.code(f"Error type: {type(exc).__name__}")
+        with ai_actions[0]:
+            if st.button("Generate AI Insights", type="primary", key="overview_ai_button", icon=":material/auto_awesome:", use_container_width=True):
+                run_overview_ai()
+        for idx, (label, focus) in enumerate(zip(ai_prompts, ai_focuses), start=1):
+            with ai_actions[idx]:
+                if st.button(label, key=f"nx_ai_quick_{idx}", help="Generate a focused summary from the current filtered dataset.", use_container_width=True):
+                    run_overview_ai(focus)
+
     if st.session_state.get("nx_ai_report") and st.session_state.get("nx_ai_scope") == scope_signature:
         with st.expander("Latest AI insight report · current filters", expanded=True):
             st.markdown(st.session_state["nx_ai_report"])
