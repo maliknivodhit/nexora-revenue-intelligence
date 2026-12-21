@@ -447,14 +447,19 @@ if active_filter_chips:
 # ------------------------------
 # Apply global filters
 # ------------------------------
-base_filter = (
-    (True if not selected_regions else data["regional_office"].astype("string").fillna(UNASSIGNED).isin(selected_regions))
-    & (True if not selected_managers else data["manager"].astype("string").fillna(UNASSIGNED).isin(selected_managers))
-    & (True if not selected_agents else data["sales_agent"].astype("string").fillna(UNASSIGNED).isin(selected_agents))
-    & (True if not selected_products else data["product"].astype("string").fillna(UNASSIGNED).isin(selected_products))
-    & (True if not selected_sectors else data["sector_display"].astype("string").fillna(UNASSIGNED).isin(selected_sectors))
-    & (True if not selected_stages else data["deal_stage"].astype("string").fillna(UNASSIGNED).isin(selected_stages))
-)
+base_filter = pd.Series(True, index=data.index, dtype=bool)
+if selected_regions:
+    base_filter &= data["regional_office"].astype("string").fillna(UNASSIGNED).isin(selected_regions)
+if selected_managers:
+    base_filter &= data["manager"].astype("string").fillna(UNASSIGNED).isin(selected_managers)
+if selected_agents:
+    base_filter &= data["sales_agent"].astype("string").fillna(UNASSIGNED).isin(selected_agents)
+if selected_products:
+    base_filter &= data["product"].astype("string").fillna(UNASSIGNED).isin(selected_products)
+if selected_sectors:
+    base_filter &= data["sector_display"].astype("string").fillna(UNASSIGNED).isin(selected_sectors)
+if selected_stages:
+    base_filter &= data["deal_stage"].astype("string").fillna(UNASSIGNED).isin(selected_stages)
 filtered = data.loc[base_filter].copy()
 if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
     d0, d1 = date_range
