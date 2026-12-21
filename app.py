@@ -126,28 +126,23 @@ input,textarea{color:#F1F5F9!important}
  background:transparent!important;padding:0!important;margin:0!important;
  overflow:visible!important;
 }
-/* Keep navigation native and robust across Streamlit DOM updates. */
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]{
- display:flex!important;flex-direction:column!important;gap:6px!important;
+/* Explicit sidebar navigation buttons; keep filters and other widgets native. */
+[data-testid="stSidebar"] .stButton>button{
+ width:100%!important;min-height:2.7rem!important;height:auto!important;
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ text-align:left!important;padding:.65rem .9rem!important;
+ border-radius:9px!important;font-size:.84rem!important;font-weight:650!important;
+ transform:none!important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label{
- display:flex!important;align-items:center!important;gap:10px!important;
- width:100%!important;min-height:43px!important;padding:0 12px!important;
- margin:0!important;border:1px solid transparent!important;border-radius:9px!important;
- background:transparent!important;color:#AFC2D8!important;cursor:pointer!important;
-}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:hover{
- background:#172A40!important;border-color:#29435F!important;
-}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked){
- background:#15334B!important;border-color:rgba(85,214,245,.3)!important;
+[data-testid="stSidebar"] .stButton>button[kind="primary"]{
+ background:#15334B!important;border-color:rgba(85,214,245,.42)!important;
  color:#F3FBFF!important;box-shadow:inset 3px 0 0 var(--accent)!important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] input{
- visibility:visible!important;opacity:1!important;accent-color:#55D6F5!important;
+[data-testid="stSidebar"] .stButton>button:not([kind="primary"]){
+ background:transparent!important;border-color:transparent!important;color:#AFC2D8!important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label p{
- color:inherit!important;font-size:.82rem!important;font-weight:650!important;margin:0!important;
+[data-testid="stSidebar"] .stButton>button:not([kind="primary"]):hover{
+ background:#172A40!important;border-color:#29435F!important;color:#F3FBFF!important;
 }
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px!important}
 .nx-loader-wrap{min-height:54vh;display:flex;align-items:center;justify-content:center;padding:28px 12px}
@@ -189,6 +184,7 @@ def style_fig(fig, height=320):
         template="plotly_dark",
         height=height,
         autosize=True,
+        dragmode=False,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, Arial, sans-serif", color="#CBD5E1", size=12),
@@ -204,7 +200,7 @@ def style_fig(fig, height=320):
     )
     fig.update_xaxes(
         gridcolor="rgba(148,163,184,.12)", zeroline=False,
-        color="#CBD5E1", automargin=True, fixedrange=False,
+        color="#CBD5E1", automargin=True, fixedrange=True,
     )
     fig.update_yaxes(
         gridcolor="rgba(148,163,184,.12)", zeroline=False,
@@ -273,6 +269,7 @@ def show_chart(title, subtitle, fig, height=320):
             "responsive": True,
             "scrollZoom": False,
             "doubleClick": False,
+            "modeBarButtonsToRemove": ["zoom2d", "pan2d", "select2d", "lasso2d", "autoScale2d", "resetScale2d"],
         },
     )
 
@@ -364,12 +361,18 @@ st.sidebar.caption("Historical CRM analytics workspace")
 st.sidebar.divider()
 st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
 nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
-page = st.sidebar.radio(
-    "Workspace navigation", nav_items,
-    index=nav_items.index(st.session_state["nx_page"]) if st.session_state["nx_page"] in nav_items else 0,
-    key="nx_workspace_navigation", label_visibility="collapsed",
-)
-st.session_state["nx_page"] = page
+if st.session_state["nx_page"] not in nav_items:
+    st.session_state["nx_page"] = "Overview"
+for nav_item in nav_items:
+    if st.sidebar.button(
+        nav_item,
+        key=f"nx_nav_{nav_items.index(nav_item)}",
+        type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
+        use_container_width=True,
+    ):
+        st.session_state["nx_page"] = nav_item
+        st.rerun()
+page = st.session_state["nx_page"]
 
 st.sidebar.divider()
 st.sidebar.markdown('<div class="nx-side-label">Global filters</div>', unsafe_allow_html=True)
