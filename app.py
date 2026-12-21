@@ -34,182 +34,123 @@ st.set_page_config(
 # ------------------------------
 CSS = r"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;650;700;750;800&display=swap');
 :root{
- --bg:#080E19;--panel:#0D1726;--surface:#111E30;--surface2:#16263B;
- --line:rgba(151,177,207,.16);--text:#F3F7FC;--muted:#91A4BA;
- --soft:#C5D2E1;--accent:#55D6F5;--accent2:#6B9EFF;
- --good:#48D6A5;--bad:#FB7185;--shadow:0 14px 34px rgba(0,0,0,.22);
+ --paper:#F7F6F2;--white:#FFFFFF;--ink:#141413;--muted:#5C5B57;--line:#E5E3DC;
+ --green:#1B4332;--green-soft:#E8F3EE;--red:#B84A39;--red-soft:#FCEEEB;
+ --ochre:#B45309;--mono:'IBM Plex Mono',monospace;--serif:'Instrument Serif',Georgia,serif;
 }
 html,body,.stApp,[data-testid="stAppViewContainer"]{
- background:var(--bg)!important;color:var(--text)!important;
+ background-color:var(--paper)!important;color:var(--ink)!important;
  font-family:Inter,Arial,sans-serif!important;
 }
+[data-testid="stAppViewContainer"]{
+ background-image:radial-gradient(#D6D3CD .65px,transparent .65px)!important;
+ background-size:24px 24px!important;
+}
 *,*:before,*:after{box-sizing:border-box}
-.block-container{max-width:1580px!important;padding:2rem clamp(1rem,2.4vw,2.4rem) 3rem!important}
-h1,h2,h3,h4{color:var(--text)!important;letter-spacing:-.035em!important}
-h1{font-size:1.8rem!important;font-weight:800!important}
-h2{font-size:1.3rem!important;font-weight:750!important;margin-top:1.6rem!important}
-h3{font-size:1.02rem!important;font-weight:700!important}
-p,li,label,[data-testid="stMarkdownContainer"]{color:var(--soft)}
+.block-container{max-width:1540px!important;padding:1.05rem clamp(1rem,3vw,2.8rem) 3rem!important}
+h1,h2,h3,h4{color:var(--ink)!important;letter-spacing:-.025em!important}
+h1,.nx-page-title{font-family:var(--serif),Georgia,serif!important;font-weight:400!important;letter-spacing:-.025em!important}
+h1{font-size:2.25rem!important}
+h2{font-size:1.35rem!important;font-weight:650!important;margin-top:1.5rem!important}
+h3{font-size:1.02rem!important;font-weight:650!important}
+p,li,label,[data-testid="stMarkdownContainer"]{color:var(--ink)}
 [data-testid="stCaptionContainer"],.stCaption{color:var(--muted)!important}
 hr{border-color:var(--line)!important}
-/* Keep Streamlit's native app header and sidebar controls intact.
-   The sidebar starts expanded and remains in the normal Streamlit layout. */
-[data-testid="stSidebar"]{
- background:linear-gradient(180deg,#0D192A 0%,#0A1422 100%)!important;
- border-right:1px solid var(--line)!important;
- visibility:visible!important;opacity:1!important;
-}
-[data-testid="stSidebar"]>div:first-child{padding:1.2rem .85rem 2rem!important}
-.nx-brand{font-size:1.55rem;font-weight:800;letter-spacing:.17em;color:#F7FBFF!important;margin:0}
-.nx-brand span{color:var(--accent)!important}
-.nx-brand-sub{font-size:.65rem;letter-spacing:.17em;text-transform:uppercase;color:#8DA5BF!important;margin-top:3px}
-.nx-side-label{font-size:.64rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#718BA8!important;margin:17px 9px 9px}
-.nx-topline{display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line);padding:0 0 18px;margin:0 0 18px}
-.nx-breadcrumb{font-size:.64rem;letter-spacing:.13em;color:#7892AE!important;font-weight:700}
-.nx-breadcrumb span{color:#405873;padding:0 .25rem}
-.nx-page-title{font-size:clamp(1.65rem,2.4vw,2.15rem);line-height:1.12;font-weight:800;letter-spacing:-.05em;color:#F8FBFF!important;margin:7px 0 4px}
-.nx-subtitle{font-size:.84rem;color:#A7B9CC!important}
-.nx-updated{font-size:.68rem;color:#7189A5!important;margin-top:6px}
-.nx-header-actions{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;padding-top:26px}
-.nx-currency-note{font-size:.62rem;line-height:1.4;color:#7189A5!important;margin:7px 0 0;padding:0 2px}
-.nx-card-title{font-size:.96rem;font-weight:750;color:#F4F8FD!important;margin:2px 0 4px}
-.nx-card-sub{font-size:.72rem;color:#8299B3!important;margin:0 0 8px;line-height:1.45}
-.nx-kpi{position:relative;overflow:hidden;background:linear-gradient(145deg,#172A42,#101D30)!important;border:1px solid rgba(151,177,207,.18)!important;border-radius:15px!important;padding:17px 18px!important;min-height:150px!important;height:150px!important;box-shadow:var(--shadow)!important;transition:transform .2s ease,border-color .2s ease}
-.nx-kpi:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:4px}
-.nx-kpi-label{font-size:.68rem!important;font-weight:750!important;letter-spacing:.08em!important;text-transform:uppercase;color:#9FB4CA!important}
-.nx-kpi-value{font-size:clamp(1.45rem,2vw,1.9rem)!important;line-height:1.2;font-weight:800!important;letter-spacing:-.05em;color:#F8FBFF!important;margin:12px 0 8px!important;font-variant-numeric:tabular-nums}
-.nx-delta{display:inline-block;padding:4px 8px;border-radius:7px;font-size:.65rem;font-weight:750}
-.nx-positive{background:#123B35;color:#86EFC5!important}.nx-negative{background:#48232F;color:#FDA4AF!important}.nx-neutral{background:#29384D;color:#D1D9E5!important}
-.nx-spark{width:100%;height:23px;margin-top:auto;padding-top:5px}
-.nx-kpi:hover{transform:translateY(-2px);border-color:rgba(85,214,245,.38)!important}
-.nx-card{background:linear-gradient(145deg,#111F32,#0D1929)!important;border:1px solid var(--line)!important;border-radius:15px!important;padding:16px!important;box-shadow:var(--shadow)!important}
-[data-testid="stVerticalBlockBorderWrapper"]{
- background:#111827!important;border:1px solid rgba(255,255,255,.08)!important;
- border-radius:12px!important;padding:12px 14px!important;box-shadow:0 8px 22px rgba(0,0,0,.12)!important
-}
+[data-testid="stSidebar"]{display:none!important}
+.nx-navbar{display:flex;align-items:center;gap:18px;padding:0 0 13px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.nx-brand{font-size:1.12rem;font-weight:800;letter-spacing:.18em;color:var(--ink)!important;white-space:nowrap}
+.nx-brand span{color:var(--green)!important}
+.nx-brand-sub{font:500 .58rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)!important;margin-top:2px}
+.nx-page-title{font-size:clamp(2rem,3vw,2.75rem);line-height:1.05;color:var(--ink)!important;margin:8px 0 4px}
+.nx-subtitle{font-size:.84rem;color:var(--muted)!important}
+.nx-updated{font: .64rem var(--mono);color:var(--muted)!important;margin-top:7px}
+.nx-filterbar{background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin:0 0 20px}
+.nx-filter-label{font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;margin-bottom:7px}
+.nx-card-title{font-size:.91rem;font-weight:700;color:var(--ink)!important;margin:2px 0 4px}
+.nx-card-sub{font-size:.7rem;color:var(--muted)!important;margin:0 0 8px;line-height:1.45}
+.nx-kpi{position:relative;background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:15px 16px!important;min-height:125px!important;box-shadow:none!important;transition:transform .2s ease,border-color .2s ease}
+.nx-kpi:before{display:none}
+.nx-kpi-label{font:600 .62rem var(--mono)!important;letter-spacing:.07em!important;text-transform:uppercase;color:var(--muted)!important}
+.nx-kpi-value{font:600 clamp(1.35rem,1.8vw,1.8rem) var(--mono)!important;line-height:1.2;color:var(--ink)!important;margin:13px 0 8px!important;letter-spacing:-.06em}
+.nx-delta{display:inline-block;padding:4px 7px;border-radius:4px;font:500 .62rem var(--mono)}
+.nx-positive{background:var(--green-soft);color:var(--green)!important}.nx-negative{background:var(--red-soft);color:var(--red)!important}.nx-neutral{background:#F0EFEA;color:var(--muted)!important}
+.nx-spark{width:100%;height:20px;margin-top:auto;padding-top:4px}
+.nx-kpi:hover{transform:translateY(-2px);border-color:#B9C7BE!important}
+.nx-card{background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:16px!important;box-shadow:none!important}
+[data-testid="stVerticalBlockBorderWrapper"]{background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:12px 14px!important;box-shadow:none!important}
 [data-testid="stVerticalBlockBorderWrapper"]>div{gap:.45rem!important}
-.nx-card-title{font-size:.96rem;font-weight:750;color:#F4F8FD!important;margin:2px 0 4px}
-.nx-card-sub{font-size:.72rem;color:#8299B3!important;margin:0 0 8px;line-height:1.45}
-.nx-note{font-size:.74rem;color:var(--muted)!important;margin:8px 0 14px}
-.nx-footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;color:#71869E!important;font-size:.68rem}
+.nx-note{font-size:.72rem;color:var(--muted)!important;margin:8px 0 14px}
+.nx-footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;color:var(--muted)!important;font: .64rem var(--mono)}
 .stButton>button,.stDownloadButton>button,[data-testid="stPopover"]>button{
- min-height:2.35rem!important;border-radius:9px!important;border:1px solid #334155!important;
- background:transparent!important;color:#CBD5E1!important;font-weight:650!important;
- transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease!important;
+ min-height:2.25rem!important;border-radius:5px!important;border:1px solid var(--line)!important;
+ background:var(--white)!important;color:var(--ink)!important;font-weight:600!important;font-size:.76rem!important;
+ transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
 }
-.stButton>button:hover,.stDownloadButton>button:hover{
- background:rgba(255,255,255,.06)!important;border-color:#64748B!important;transform:translateY(-1px)
-}
-[data-testid="stPopover"]>button{
- background:#0EA5E9!important;border-color:#0EA5E9!important;color:#F8FAFC!important;
- box-shadow:0 2px 8px rgba(14,165,233,.16)!important
-}
-[data-testid="stPopover"]>button:hover{
- background:#38BDF8!important;border-color:#38BDF8!important;color:#082F49!important;
- box-shadow:0 4px 14px rgba(14,165,233,.35)!important;transform:translateY(-1px)
-}
-.stButton>button[kind="primary"]{background:linear-gradient(135deg,#0C91C7,#0874A9)!important;border-color:#38BDF8!important;color:white!important}
+.stButton>button:hover,.stDownloadButton>button:hover{background:#F0EFEA!important;border-color:#BDBAB1!important;transform:translateY(-1px)}
+.stButton>button[kind="primary"]{background:var(--green)!important;border-color:var(--green)!important;color:white!important}
+[data-testid="stPopover"]>button{background:var(--green)!important;border-color:var(--green)!important;color:white!important}
 .stDownloadButton>button{width:100%}
-[data-testid="stPopoverBody"]{min-width:230px!important;background:#111F32!important;border:1px solid var(--line)!important;border-radius:12px!important}
-[data-baseweb="select"]>div,[data-baseweb="input"]>div,[data-baseweb="textarea"]>div{background:#14243A!important;border:1px solid #344D69!important;border-radius:8px!important;color:#F1F5F9!important}
-[data-baseweb="tag"]{background:#164568!important;border:1px solid #2876A2!important}
-[data-baseweb="tag"] span{color:#E0F2FE!important}
-[data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"]{background:#14243A!important;color:#F1F5F9!important}
-[role="option"]{color:#F1F5F9!important}
-input,textarea{color:#F1F5F9!important}
-[data-testid="stExpander"]{background:#101D2E!important;border:1px solid var(--line)!important;border-radius:10px!important}
-[data-testid="stDataFrame"],[data-testid="stTable"]{background:#101D2E!important;border:1px solid var(--line)!important;border-radius:11px!important;overflow:hidden!important}
-[data-testid="stMetric"]{background:linear-gradient(145deg,#172A42,#101D30)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:13px!important}
+[data-baseweb="select"]>div,[data-baseweb="input"]>div,[data-baseweb="textarea"]>div{background:#fff!important;border:1px solid var(--line)!important;border-radius:5px!important;color:var(--ink)!important}
+[data-baseweb="tag"]{background:var(--green-soft)!important;border:1px solid #C9DED2!important}
+[data-baseweb="tag"] span{color:var(--green)!important}
+[data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"]{background:#fff!important;color:var(--ink)!important}
+[role="option"]{color:var(--ink)!important}
+input,textarea{color:var(--ink)!important}
+[data-testid="stExpander"]{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important}
+[data-testid="stDataFrame"],[data-testid="stTable"]{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important;overflow:hidden!important}
+[data-testid="stMetric"]{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:13px!important}
 [data-testid="stMetricLabel"]{color:var(--muted)!important}
-[data-testid="stMetricValue"]{color:#F8FBFF!important}
-/* Let Plotly + Streamlit calculate chart dimensions. Do not resize Plotly's internal SVG nodes with CSS. */
-[data-testid="stPlotlyChart"]{
- width:100%!important;max-width:100%!important;min-width:0!important;
- background:transparent!important;padding:0!important;margin:0!important;
- overflow:visible!important;
-}
-/* Explicit sidebar navigation buttons; keep filters and other widgets native. */
-[data-testid="stSidebar"] .stButton>button{
- width:100%!important;min-height:2.25rem!important;height:auto!important;
- display:flex!important;align-items:center!important;justify-content:flex-start!important;
- text-align:left!important;padding:.42rem .72rem!important;margin:0!important;
- border-radius:8px!important;font-size:.82rem!important;font-weight:600!important;
- transform:none!important;gap:.55rem!important;
-}
-[data-testid="stSidebar"] .stButton>button[kind="primary"]{
- background:#15334B!important;border-color:rgba(85,214,245,.42)!important;
- color:#F3FBFF!important;box-shadow:inset 3px 0 0 var(--accent)!important;
-}
-[data-testid="stSidebar"] .stButton>button:not([kind="primary"]){
- background:transparent!important;border-color:transparent!important;color:#AFC2D8!important;
-}
-[data-testid="stSidebar"] .stButton>button:not([kind="primary"]):hover{
- background:#172A40!important;border-color:#29435F!important;color:#F3FBFF!important;
-}
-button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px!important}
-.nx-loader-wrap{min-height:54vh;display:flex;align-items:center;justify-content:center;padding:28px 12px}
-.nx-loader-panel{width:min(560px,100%);text-align:center;padding:42px 34px;border:1px solid #263c57;border-radius:20px;background:linear-gradient(145deg,#111f33,#0c1727);box-shadow:0 22px 70px rgba(0,0,0,.28)}
-.nx-loader-brand{font-size:1.15rem;font-weight:800;letter-spacing:.22em;color:#F8FAFC;margin-bottom:7px}
-.nx-loader-brand span{color:#38BDF8}
-.nx-loader-sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:#91A6C1;margin-bottom:28px}
-.nx-loader-ring{width:42px;height:42px;margin:0 auto 20px;border-radius:50%;border:3px solid #263b55;border-top-color:#38BDF8;border-right-color:#0EA5E9;animation:nxspin .85s linear infinite}
-.nx-loader-title{font-size:1rem;font-weight:700;color:#F1F5F9;margin-bottom:6px}
-.nx-loader-copy{font-size:.8rem;color:#93A7C1}
-.nx-loader-track{height:4px;max-width:250px;margin:24px auto 0;background:#1b2c42;border-radius:9px;overflow:hidden}
-.nx-loader-track:after{content:"";display:block;width:38%;height:100%;border-radius:9px;background:linear-gradient(90deg,#0EA5E9,#67E8F9);animation:nxload 1.45s ease-in-out infinite}
+[data-testid="stMetricValue"]{color:var(--ink)!important;font-family:var(--mono)!important}
+[data-testid="stPlotlyChart"]{width:100%!important;max-width:100%!important;min-width:0!important;background:transparent!important;padding:0!important;margin:0!important;overflow:visible!important}
+[data-testid="stStatusWidget"]{background:#fff!important;border:1px solid var(--line)!important;border-radius:6px!important}
+[data-testid="stAlert"]{border-radius:6px!important}
+.nx-loader-wrap{min-height:42vh;display:flex;align-items:center;justify-content:center;padding:28px 12px}
+.nx-loader-panel{width:min(560px,100%);text-align:center;padding:38px 30px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.nx-loader-brand{font-size:1.1rem;font-weight:800;letter-spacing:.2em;color:var(--ink);margin-bottom:7px}
+.nx-loader-brand span{color:var(--green)}
+.nx-loader-sub{font:.65rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:25px}
+.nx-loader-ring{width:36px;height:36px;margin:0 auto 18px;border-radius:50%;border:3px solid #E8E6DF;border-top-color:var(--green);animation:nxspin .85s linear infinite}
+.nx-loader-title{font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:6px}
+.nx-loader-copy{font-size:.78rem;color:var(--muted)}
+.nx-loader-track{height:3px;max-width:230px;margin:22px auto 0;background:#E8E6DF;border-radius:9px;overflow:hidden}
+.nx-loader-track:after{content:"";display:block;width:38%;height:100%;background:var(--green);animation:nxload 1.45s ease-in-out infinite}
 @keyframes nxspin{to{transform:rotate(360deg)}}@keyframes nxload{0%{transform:translateX(-110%)}100%{transform:translateX(370%)}}
-[data-testid="stStatusWidget"]{background:#101c2d!important;border:1px solid #2a3c55!important;border-radius:10px!important}
-[data-testid="stAlert"]{border-radius:10px!important}
-@media(max-width:900px){
- .block-container{padding:1.1rem .9rem 2rem!important}
- .nx-kpi{min-height:135px!important;height:135px!important;padding:14px!important}
- .nx-kpi-value{font-size:1.45rem!important}
-}
+@keyframes nxfade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.block-container{animation:nxfade .35s ease both}
+@media(max-width:900px){.block-container{padding:1rem .8rem 2rem!important}.nx-kpi{min-height:112px!important}.nx-kpi-value{font-size:1.3rem!important}.nx-navbar{gap:7px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 """
-st.markdown(CSS, unsafe_allow_html=True)
+st.markdown(CSS, unsafe_allow_html=True)st.markdown(CSS, unsafe_allow_html=True)
 
 # ------------------------------
-# Persistent workspace navigation
-# Render this BEFORE database loading so navigation remains visible
-# even when Neon is temporarily unavailable.
+# Persistent horizontal workspace navigation
 # ------------------------------
 if "nx_page" not in st.session_state:
     st.session_state["nx_page"] = "Overview"
 
-st.sidebar.markdown(
-    '<p class="nx-brand">NEX<span>O</span>RA</p><p class="nx-brand-sub">Revenue Intelligence</p>',
-    unsafe_allow_html=True,
-)
-st.sidebar.caption("Historical CRM analytics workspace")
-st.sidebar.divider()
-st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
 nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
 if st.session_state["nx_page"] not in nav_items:
     st.session_state["nx_page"] = "Overview"
-nav_icons = {
-    "Overview": ":material/dashboard:",
-    "Sales Team": ":material/groups:",
-    "Product & Accounts": ":material/inventory_2:",
-    "Opportunity Explorer": ":material/manage_search:",
-    "AI Insights": ":material/auto_awesome:",
-}
-for nav_item in nav_items:
-    if st.sidebar.button(
-        nav_item,
-        key=f"nx_nav_{nav_items.index(nav_item)}",
-        type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
-        icon=nav_icons[nav_item],
-        use_container_width=True,
-    ):
-        st.session_state["nx_page"] = nav_item
+
+nav_cols = st.columns([1.25, 1, 1, 1.35, 1.35, 1.0, 0.9], gap="small")
+with nav_cols[0]:
+    st.markdown('<div class="nx-brand">NEX<span>O</span>RA</div><div class="nx-brand-sub">Revenue Intelligence</div>', unsafe_allow_html=True)
+for i, nav_item in enumerate(nav_items, start=1):
+    with nav_cols[i]:
+        if st.button(nav_item, key=f"nx_nav_{i}", type="primary" if st.session_state["nx_page"] == nav_item else "secondary", use_container_width=True):
+            st.session_state["nx_page"] = nav_item
+            st.rerun()
+with nav_cols[6]:
+    if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
+        st.cache_data.clear()
         st.rerun()
 page = st.session_state["nx_page"]
 
 # ------------------------------
+# Plotly theme and reusable helpers# ------------------------------
 # Plotly theme and reusable helpers
 # ------------------------------
 STAGE_COLORS = {
@@ -219,34 +160,21 @@ STAGE_COLORS = {
 
 
 def style_fig(fig, height=320):
-    # Streamlit controls the chart width; Plotly calculates its own SVG size.
-    # Avoid fixed widths and forced internal CSS dimensions that crop/zoom plots.
     fig.update_layout(
-        template="plotly_dark",
-        height=height,
-        autosize=True,
-        dragmode=False,
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, Arial, sans-serif", color="#CBD5E1", size=12),
-        margin=dict(l=12, r=18, t=14, b=42),
-        title=None,
-        legend=dict(
-            orientation="h", y=-0.22, x=0, xanchor="left", yanchor="top",
-            font=dict(color="#CBD5E1", size=10), bgcolor="rgba(0,0,0,0)",
-        ),
-        hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC")),
-        uniformtext_minsize=10,
-        uniformtext_mode="hide",
+        template="plotly_white", height=height, autosize=True, dragmode=False,
+        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="IBM Plex Mono, monospace", color="#5C5B57", size=10),
+        margin=dict(l=12, r=18, t=14, b=42), title=None,
+        legend=dict(orientation="h", y=-0.22, x=0, xanchor="left", yanchor="top",
+                    font=dict(color="#5C5B57", size=10), bgcolor="rgba(0,0,0,0)"),
+        hoverlabel=dict(bgcolor="#141413", bordercolor="#141413",
+                        font=dict(color="#FFFFFF", family="IBM Plex Mono, monospace", size=11)),
+        uniformtext_minsize=10, uniformtext_mode="hide",
     )
-    fig.update_xaxes(
-        gridcolor="rgba(148,163,184,.12)", zeroline=False,
-        color="#CBD5E1", automargin=True, fixedrange=True,
-    )
-    fig.update_yaxes(
-        gridcolor="rgba(148,163,184,.12)", zeroline=False,
-        color="#CBD5E1", automargin=True, fixedrange=False,
-    )
+    fig.update_xaxes(gridcolor="rgba(20,20,19,.08)", zeroline=False, color="#5C5B57",
+                     automargin=True, fixedrange=True, linecolor="#E5E3DC")
+    fig.update_yaxes(gridcolor="rgba(20,20,19,.08)", zeroline=False, color="#5C5B57",
+                     automargin=True, fixedrange=False, linecolor="#E5E3DC")
     return fig
 
 
@@ -396,15 +324,11 @@ if data.empty:
     st.stop()
 
 # ------------------------------
-# Sidebar filters (navigation is rendered above database loading)
+# Global horizontal filters
 # ------------------------------
-st.sidebar.divider()
-st.sidebar.markdown('<div class="nx-side-label">Global filters</div>', unsafe_allow_html=True)
-st.sidebar.caption("Selections apply across every workspace.")
 def filter_options(series):
     values = series.astype("string").fillna(UNASSIGNED).astype(str).unique().tolist()
     return sorted(values, key=lambda value: (value == UNASSIGNED, value.casefold()))
-
 
 regions = filter_options(data["regional_office"])
 managers = filter_options(data["manager"])
@@ -416,56 +340,62 @@ stages = [s for s in ["Prospecting", "Engaging", "Won", "Lost"] if s in stage_va
 if data["deal_stage"].isna().any():
     stages.append(UNASSIGNED)
 
-
-def select_all_callback(key, options):
-    st.session_state[key] = list(options)
-
-
-def clear_filter_callback(key):
-    st.session_state[key] = []
-
-
-def filter_widget(label, options, key):
-    if key not in st.session_state:
+def set_all_filters():
+    for key, options in [
+        ("nx_regions", regions), ("nx_managers", managers), ("nx_agents", agents),
+        ("nx_products", products), ("nx_sectors", sectors), ("nx_stages", stages),
+    ]:
         st.session_state[key] = list(options)
-    selected_now = st.session_state.get(key, list(options))
-    count = len(selected_now)
-    with st.sidebar.expander(f"{label}  ·  {count}/{len(options)}", expanded=False):
-        c1, c2 = st.columns(2)
-        c1.button("Select all", key=f"{key}_all_btn", on_click=select_all_callback, args=(key, options), use_container_width=True)
-        c2.button("Clear", key=f"{key}_clear_btn", on_click=clear_filter_callback, args=(key,), use_container_width=True)
-        st.multiselect(label, options, key=key, label_visibility="collapsed", placeholder=f"Choose {label.lower()}...")
-    return st.session_state.get(key, [])
-
-selected_regions = filter_widget("Region", regions, "nx_regions")
-selected_managers = filter_widget("Manager", managers, "nx_managers")
-selected_agents = filter_widget("Sales representative", agents, "nx_agents")
-selected_products = filter_widget("Product", products, "nx_products")
-selected_sectors = filter_widget("Customer sector", sectors, "nx_sectors")
-selected_stages = filter_widget("Deal stage", stages, "nx_stages")
+    if not all_dates.empty:
+        st.session_state["nx_date_range"] = (min_date, max_date)
 
 all_dates = data["effective_date"].dropna()
 if not all_dates.empty:
     min_date, max_date = all_dates.min().date(), all_dates.max().date()
-    if "nx_date_range" not in st.session_state:
-        st.session_state["nx_date_range"] = (min_date, max_date)
-    with st.sidebar.expander("Date range", expanded=False):
-        date_range = st.date_input(
-            "Opportunity date", min_value=min_date, max_value=max_date,
-            key="nx_date_range", format="YYYY-MM-DD",
-        )
 else:
-    date_range = ()
+    min_date = max_date = None
 
-currency_symbol = st.sidebar.selectbox("Revenue display unit", ["Unspecified", "₹", "$", "€", "£"], index=0, help="Only select a symbol if you have independently verified the source dataset currency.")
-if st.sidebar.button("Reset all filters", icon=":material/restart_alt:", use_container_width=True):
-    for key in ["nx_regions", "nx_managers", "nx_agents", "nx_products", "nx_sectors", "nx_stages"]:
-        st.session_state[key] = {"nx_regions": regions, "nx_managers": managers, "nx_agents": agents, "nx_products": products, "nx_sectors": sectors, "nx_stages": stages}[key]
-    if not all_dates.empty:
-        st.session_state["nx_date_range"] = (min_date, max_date)
-    st.rerun()
+for key, options in [
+    ("nx_regions", regions), ("nx_managers", managers), ("nx_agents", agents),
+    ("nx_products", products), ("nx_sectors", sectors), ("nx_stages", stages),
+]:
+    if key not in st.session_state:
+        st.session_state[key] = list(options)
+
+if not all_dates.empty and "nx_date_range" not in st.session_state:
+    st.session_state["nx_date_range"] = (min_date, max_date)
+
+with st.container(border=True):
+    st.markdown('<div class="nx-filter-label">Global filters · apply across all workspaces</div>', unsafe_allow_html=True)
+    f1, f2, f3, f4 = st.columns(4, gap="small")
+    f5, f6, f7, f8 = st.columns(4, gap="small")
+    with f1:
+        selected_regions = st.multiselect("Region", regions, key="nx_regions", placeholder="All regions")
+    with f2:
+        selected_managers = st.multiselect("Manager", managers, key="nx_managers", placeholder="All managers")
+    with f3:
+        selected_agents = st.multiselect("Sales representative", agents, key="nx_agents", placeholder="All representatives")
+    with f4:
+        selected_products = st.multiselect("Product", products, key="nx_products", placeholder="All products")
+    with f5:
+        selected_sectors = st.multiselect("Customer sector", sectors, key="nx_sectors", placeholder="All sectors")
+    with f6:
+        selected_stages = st.multiselect("Deal stage", stages, key="nx_stages", placeholder="All stages")
+    with f7:
+        if not all_dates.empty:
+            date_range = st.date_input("Date range", min_value=min_date, max_value=max_date, key="nx_date_range", format="YYYY-MM-DD")
+        else:
+            date_range = ()
+    with f8:
+        currency_symbol = st.selectbox("Revenue unit", ["Unspecified", "₹", "$", "€", "£"], index=0, help="Only select a symbol if you have independently verified the source dataset currency.")
+    reset_col, _ = st.columns([1, 7])
+    with reset_col:
+        if st.button("Reset filters", key="nx_reset_filters", icon=":material/restart_alt:", use_container_width=True):
+            set_all_filters()
+            st.rerun()
 
 # ------------------------------
+# Apply global filters# ------------------------------
 # Apply global filters
 # ------------------------------
 base_filter = (
@@ -567,17 +497,14 @@ REPORT: Executive summary; KPI analysis; regional/manager observations; product/
     return getattr(response, "text", None)
 
 # ------------------------------
-# Header: title and compact actions share one aligned row
+# Page heading and export actions
 # ------------------------------
-header_cols = st.columns([3, 0.7, 0.7], gap="small")
+header_cols = st.columns([4, 0.75], gap="small")
 with header_cols[0]:
     st.markdown(
-        f'<div class="nx-topline">'
-        f'<div class="nx-breadcrumb">NEXORA <span> / </span> REVENUE INTELLIGENCE <span> / </span> HISTORICAL CRM</div>'
         f'<div class="nx-page-title">{html.escape(page)}</div>'
         '<div class="nx-subtitle">Historical sales performance, conversion and revenue intelligence.</div>'
-        f'<div class="nx-updated">Workspace session · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>'
-        '</div>',
+        f'<div class="nx-updated">HISTORICAL CRM DATASET · WORKSPACE SESSION · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>',
         unsafe_allow_html=True,
     )
 with header_cols[1]:
@@ -598,14 +525,9 @@ with header_cols[1]:
             )
         except Exception:
             st.caption("Excel export requires openpyxl. CSV export is available.")
-with header_cols[2]:
-    if st.button("Refresh", icon=":material/refresh:"):
-        st.cache_data.clear()
-        st.rerun()
 
 # ------------------------------
-# KPI row
-
+# Editorial overview metrics
 # ------------------------------
 kpi_specs = [
     ("Total Opportunities", f"{cur['total']:,}", delta_text(cur["total"], prev["total"]), monthly_total.tolist(), "Count of filtered opportunity records."),
@@ -614,59 +536,46 @@ kpi_specs = [
     ("Win Rate", f"{cur['rate']:.2f}%" if cur["rate"] is not None else "N/A", delta_text(cur["rate"], prev["rate"], mode="points"), monthly_rate.tolist(), "Won divided by Won plus Lost; N/A when no deals are closed."),
     ("Won Revenue", money_compact(cur["revenue"], currency_symbol), delta_text(cur["revenue"], prev["revenue"]), monthly_revenue.tolist(), "Sum of close_value for Won opportunities; currency unit is unconfirmed."),
 ]
-cols = st.columns(5, gap="small")
-for col, (title, value, delta_pair, spark, tip) in zip(cols, kpi_specs):
-    delta, dtype = delta_pair
-    with col:
-        kpi_card(title, value, delta, dtype, tip, spark)
-with cols[4]:
-    st.markdown(
-        '<div class="nx-currency-note">Revenue uses the dataset’s numeric units; currency is unconfirmed. Select a symbol only if independently verified.</div>',
-        unsafe_allow_html=True,
-    )
 avg_won_label = f"{cur['avg']:,.2f}" if cur["avg"] is not None else "N/A"
 st.markdown(
-    f'<div class="nx-note">Historical open records: <b>{cur["open"]:,}</b> &nbsp;·&nbsp; '
-    f'Average won deal: <b>{avg_won_label}</b> &nbsp;·&nbsp; '
-    f'Filtered opportunities: <b>{cur["total"]:,}</b></div>',
+    f'<div class="nx-note">Historical open records: <b>{cur["open"]:,}</b> · Average won deal: <b>{avg_won_label}</b> · Filtered opportunities: <b>{cur["total"]:,}</b></div>',
     unsafe_allow_html=True,
 )
 
-# Empty state without hiding navigation/header
 if filtered.empty:
-    st.info("No data for these filters. Select a different filter combination or use Reset all filters in the sidebar.")
+    st.info("No data for these filters. Select a different filter combination or use Reset filters.")
     st.stop()
 
 # ------------------------------
+# Charts# ------------------------------
 # Charts
 # ------------------------------
 def stage_chart(frame):
     order = ["Prospecting", "Engaging", "Won", "Lost"]
     if frame["deal_stage"].isna().any():
         order.append(UNASSIGNED)
-    stage_values = frame["deal_stage"].fillna(UNASSIGNED).astype(str)
-    counts = stage_values.value_counts().reindex(order, fill_value=0).rename_axis("stage").reset_index(name="count")
-    fig = px.bar(
-        counts, y="stage", x="count", orientation="h", text="count", color="stage",
-        category_orders={"stage": order}, color_discrete_map=STAGE_COLORS,
-    )
-    fig.update_traces(
-        texttemplate="%{x:,}", textposition="outside", cliponaxis=False,
-        hovertemplate="%{y}: %{x:,} opportunities<extra></extra>",
-    )
-    try:
-        fig.update_traces(marker_cornerradius=6)
-    except ValueError:
-        pass
-    fig.update_layout(showlegend=False, xaxis_title="Opportunity records", yaxis_title="", height=330,
-                      margin=dict(l=12, r=42, t=8, b=32), bargap=.32)
-    fig.update_xaxes(rangemode="tozero", range=[0, max(int(counts["count"].max() * 1.18), 1)], showline=True, linecolor="#475569")
-    fig.update_yaxes(categoryorder="array", categoryarray=order, autorange="reversed")
+    values = frame["deal_stage"].fillna(UNASSIGNED).astype(str).value_counts().reindex(order, fill_value=0)
+    colors = {"Prospecting": "#D6D3CD", "Engaging": "#B45309", "Won": "#1B4332", "Lost": "#B84A39", UNASSIGNED: "#8B8982"}
+    total = max(int(values.sum()), 1)
+    fig = go.Figure()
+    for stage_name in order:
+        count = int(values.get(stage_name, 0))
+        if count:
+            fig.add_trace(go.Bar(
+                x=[count], y=["Opportunities"], orientation="h", name=stage_name,
+                marker=dict(color=colors.get(stage_name, "#8B8982"), line=dict(width=0)),
+                text=[f"{count:,}"], textposition="inside",
+                hovertemplate=f"{stage_name}<br>{count:,} opportunities · {count/total:.1%}<extra></extra>",
+            ))
+    fig.update_layout(barmode="stack", showlegend=True, height=190,
+                      margin=dict(l=8, r=8, t=18, b=36), xaxis_title="Opportunity share",
+                      yaxis=dict(showticklabels=False, showgrid=False, zeroline=False),
+                      legend=dict(orientation="h", y=-.28, x=0))
+    fig.update_xaxes(range=[0, total], showticklabels=False, showgrid=False, zeroline=False)
     return fig
 
 
 def revenue_trend(frame):
-    # Build a complete month calendar before calculating the rolling average.
     dated = frame[frame["close_date"].notna()].copy()
     if dated.empty or not dated["deal_stage"].eq("Won").any():
         return None
@@ -678,58 +587,79 @@ def revenue_trend(frame):
     m = monthly.rename_axis("month").reset_index(name="close_value")
     fig = go.Figure()
     fig.add_trace(go.Scatter(
-        x=m["month"], y=m["close_value"], mode="lines+markers", name="Monthly revenue",
-        line=dict(color="#38BDF8", width=2.5), marker=dict(size=6, color="#7DD3FC"),
-        fill="tozeroy", fillcolor="rgba(56,189,248,0.10)",
+        x=m["month"], y=m["close_value"], mode="lines+markers", name="Won revenue",
+        line=dict(color="#1B4332", width=3), marker=dict(size=6, color="#1B4332"),
+        fill="tozeroy", fillcolor="rgba(27,67,50,.09)",
         hovertemplate="%{x|%b %Y}<br>Won revenue: %{y:,.2f}<extra></extra>",
     ))
     rolling = m["close_value"].rolling(3, min_periods=1).mean()
     fig.add_trace(go.Scatter(
         x=m["month"], y=rolling, mode="lines", name="3-month average",
-        line=dict(color="rgba(148,163,184,0.45)", width=2, dash="dot"),
+        line=dict(color="#B45309", width=1.7, dash="dash"),
         hovertemplate="%{x|%b %Y}<br>3-month average: %{y:,.2f}<extra></extra>",
     ))
-    fig.update_layout(
-        height=330, yaxis_title="Won revenue", xaxis_title="Close month",
-        margin=dict(l=12,r=12,t=8,b=35), hovermode="x unified",
-        hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC")),
-    )
     max_val = float(m["close_value"].max()) if not m.empty else 0.0
-    fig.update_yaxes(range=[0, max_val * 1.15 if max_val > 0 else 1], tickformat="~s",
-                     zeroline=True, zerolinecolor="#64748B")
+    fig.update_layout(height=310, yaxis_title="Won revenue", xaxis_title="Close month",
+                      margin=dict(l=8, r=8, t=12, b=35), hovermode="x unified")
+    fig.update_yaxes(range=[0, max_val * 1.15 if max_val > 0 else 1], tickformat="~s")
     return fig
 
 # ------------------------------
+# Overview# ------------------------------
 # Overview
 # ------------------------------
 if page == "Overview":
-    st.subheader("Pipeline & Revenue Trends")
-    a, b = st.columns(2, gap="large")
-    with a:
-        show_chart("Opportunity Stage Distribution", "Historical opportunity records by stage", stage_chart(filtered), 330)
-    with b:
-        trend = revenue_trend(filtered)
-        if trend is not None:
-            show_chart("Monthly Won Revenue", "Monthly closed revenue with a three-month rolling average", trend, 330)
+    st.markdown('<div class="nx-note">REVENUE OVERVIEW · FILTERED HISTORICAL PERFORMANCE</div>', unsafe_allow_html=True)
+    hero_left, hero_right = st.columns([1.55, 1], gap="medium")
+    with hero_left:
+        with st.container(border=True):
+            st.markdown('<div class="nx-filter-label">Won revenue · selected period</div>', unsafe_allow_html=True)
+            st.markdown(f'<div style="font:400 clamp(2.6rem,5vw,4.2rem) Instrument Serif,Georgia,serif;color:#141413;line-height:1.05">{html.escape(money_compact(cur["revenue"], currency_symbol))}</div>', unsafe_allow_html=True)
+            rev_delta, rev_type = delta_text(cur["revenue"], prev["revenue"])
+            delta_class = "nx-positive" if rev_type == "positive" else "nx-negative" if rev_type == "negative" else "nx-neutral"
+            st.markdown(f'<span class="nx-delta {delta_class}">{html.escape(str(rev_delta or "No comparison"))}</span><div class="nx-card-sub" style="margin-top:9px">Won opportunity close value · source currency unconfirmed</div>', unsafe_allow_html=True)
+            trend = revenue_trend(filtered)
+            if trend is not None:
+                st.plotly_chart(style_fig(trend, 270), use_container_width=True, config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
+            else:
+                st.caption("No won opportunities with close dates in this filter selection.")
+    with hero_right:
+        st.markdown('<div class="nx-filter-label">Performance indicators</div>', unsafe_allow_html=True)
+        metric_grid = st.columns(2, gap="small")
+        for col, spec in zip(metric_grid * 2, kpi_specs[:4]):
+            with col:
+                title, value, delta_pair, spark, tip = spec
+                delta, dtype = delta_pair
+                kpi_card(title, value, delta, dtype, tip, spark)
+    stage_col, region_col = st.columns([1, 1.25], gap="medium")
+    with stage_col:
+        show_chart("Pipeline composition", "Share of historical opportunity records by deal stage", stage_chart(filtered), 220)
+    with region_col:
+        reg = breakdown(filtered, "regional_office").sort_values("won_revenue", ascending=False)
+        if not reg.empty:
+            reg = reg.copy()
+            fig = go.Figure()
+            for _, row in reg.iterrows():
+                fig.add_trace(go.Scatter(
+                    x=[0, row["won_revenue"]], y=[row["regional_office"], row["regional_office"]],
+                    mode="lines", line=dict(color="#D6D3CD", width=2), showlegend=False, hoverinfo="skip",
+                ))
+                fig.add_trace(go.Scatter(
+                    x=[row["won_revenue"]], y=[row["regional_office"]], mode="markers",
+                    marker=dict(color="#1B4332", size=10),
+                    name=str(row["regional_office"]),
+                    hovertemplate=f'{html.escape(str(row["regional_office"]))}<br>Won revenue: {row["won_revenue"]:,.2f}<extra></extra>',
+                    showlegend=False,
+                ))
+            fig.update_layout(height=max(220, 45 * len(reg)), showlegend=False,
+                              xaxis_title="Won revenue", yaxis_title="",
+                              margin=dict(l=8, r=16, t=10, b=35))
+            fig.update_xaxes(rangemode="tozero", showgrid=True)
+            show_chart("Regional performance", "Sorted descending", fig, max(220, 45 * len(reg)))
         else:
-            st.markdown('<div class="nx-card"><div class="nx-card-title">Monthly Won Revenue</div><div class="nx-card-sub">No won opportunities with close dates in this filter selection.</div></div>', unsafe_allow_html=True)
+            st.info("No regional performance data for this selection.")
 
-    st.subheader("Regional Performance")
-    reg = breakdown(filtered, "regional_office").sort_values("won_revenue", ascending=True)
-    if not reg.empty:
-        fig = px.bar(reg, x="won_revenue", y="regional_office", orientation="h", text="won_revenue")
-        fig.update_traces(marker_color="#38BDF8", texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False,
-                          hovertemplate="%{y}<br>Won revenue: %{x:,.2f}<extra></extra>")
-        try:
-            fig.update_traces(marker_cornerradius=6)
-        except ValueError:
-            pass
-        fig.update_layout(showlegend=False, xaxis_title="Won revenue", yaxis_title="", height=245,
-                          margin=dict(l=12,r=45,t=8,b=28), bargap=.45)
-        fig.update_xaxes(rangemode="tozero", range=[0, max(float(reg["won_revenue"].max()) * 1.18, 1)])
-        show_chart("Won Revenue by Region", "Sorted descending · same color represents the same metric", fig, 245)
-
-    st.subheader("Monthly Conversion Trend")
+    st.subheader("Monthly Conversion Trend")    st.subheader("Monthly Conversion Trend")
     closed_months = filtered[
         filtered["close_date"].notna() & filtered["deal_stage"].isin(["Won", "Lost"])
     ].copy()
