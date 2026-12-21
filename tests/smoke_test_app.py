@@ -65,6 +65,12 @@ class FakeContainer:
     def plotly_chart(self, *a, **k): pass
     def download_button(self, *a, **k): return False
     def button(self, *a, **k): return False
+    def segmented_control(self, label, options, key=None, default=None, **kwargs):
+        value = default if default is not None else (options[-1] if options else None)
+        if self.st and key:
+            return self.st.session_state.setdefault(key, value)
+        return value
+    def container(self, *a, **k): return FakeContainer(self.st)
     def multiselect(self, label, options=None, key=None, default=None, **kwargs):
         if self.st and key:
             return self.st.session_state.setdefault(key, list(options or []))
@@ -86,6 +92,11 @@ class FakeStreamlit(FakeContainer):
         self.session_state = {"nx_page": page}
         self.sidebar = FakeContainer(self)
         self.secrets = {}
+        self.column_config = types.SimpleNamespace(
+            TextColumn=lambda *a, **k: None,
+            DateColumn=lambda *a, **k: None,
+            NumberColumn=lambda *a, **k: None,
+        )
     def set_page_config(self, *a, **k): pass
     def empty(self): return FakeContainer(self)
     def columns(self, spec, **kwargs):
