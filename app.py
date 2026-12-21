@@ -210,7 +210,7 @@ def money_compact(value, symbol="Unspecified"):
     return f"{prefix}{value:,.0f}"
 
 
-def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkline_data=None):
+def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkline_data=None, compact=False):
     delta_html = ""
     if delta and delta_type in {"positive", "negative", "neutral"}:
         safe_delta = html.escape(str(delta))
