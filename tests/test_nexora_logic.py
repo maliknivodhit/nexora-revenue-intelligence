@@ -75,6 +75,17 @@ class NexoraLogicTests(unittest.TestCase):
         self.assertEqual(delta_text(None, 0), (None, "neutral"))
         self.assertEqual(delta_text(5, 0), (None, "neutral"))
 
+    def test_unchanged_comparison_is_neutral(self):
+        text, state = delta_text(5, 5)
+        self.assertEqual(state, "neutral")
+        self.assertEqual(text, "— 0.0% vs prior")
+
+        text, state = delta_text(5, 5, mode="points")
+        self.assertEqual(state, "neutral")
+        self.assertEqual(text, "— 0.00 pp vs prior")
+
+        self.assertEqual(delta_text(5, 5, inverse=True)[1], "neutral")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
