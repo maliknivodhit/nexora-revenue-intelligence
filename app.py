@@ -275,7 +275,7 @@ h3 {font-size:1.08rem!important;}
 }
 
 /* NEXORA v11.2 layout corrections: header actions, navigation and charts */
-[data-testid="stHeader"] {display:none!important;height:0!important;min-height:0!important;}
+[data-testid="stHeader"] {height:0!important;min-height:0!important;background:transparent!important;overflow:visible!important;position:relative!important;z-index:10000!important;}
 [data-testid="stAppViewContainer"] > .main > .block-container {
  padding-top:1.35rem!important; max-width:1600px!important;
 }
