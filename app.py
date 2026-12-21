@@ -159,7 +159,7 @@ with nav_cols[0]:
     st.markdown('<div class="nx-brand">NEX<span>O</span>RA</div><div class="nx-brand-sub">Revenue Intelligence</div>', unsafe_allow_html=True)
 for i, nav_item in enumerate(nav_items, start=1):
     with nav_cols[i]:
-        if st.button(nav_item, key=f"nx_nav_{i}", type="primary" if st.session_state["nx_page"] == nav_item else "secondary", use_container_width=True):
+        if st.button(nav_item, key=f"nx_nav_{i}", type="primary" if st.session_state["nx_page"] == nav_item else "secondary", width="stretch"):
             st.session_state["nx_page"] = nav_item
             st.rerun()
 page = st.session_state["nx_page"]
@@ -253,7 +253,7 @@ def show_chart(title, subtitle, fig, height=320):
         )
         st.plotly_chart(
             style_fig(fig, height),
-            use_container_width=True,
+            width="stretch",
             config={
                 "displayModeBar": False,
                 "displaylogo": False,
@@ -439,7 +439,7 @@ with st.expander(filter_expander_label, expanded=False):
     with f7:
         currency_symbol = st.selectbox("Revenue unit", ["Unspecified", "₹", "$", "€", "£"], index=0, help="Only select a symbol if you have independently verified the source dataset currency.")
     with f8:
-        if st.button("Reset filters", key="nx_reset_filters", icon=":material/restart_alt:", use_container_width=True):
+        if st.button("Reset filters", key="nx_reset_filters", icon=":material/restart_alt:", width="stretch"):
             set_all_filters()
             st.session_state["nx_timeframe"] = "All"
             st.session_state["nx_timeframe_applied"] = "All"
@@ -569,7 +569,7 @@ with header_cols[0]:
 with header_cols[1]:
     st.segmented_control("Timeframe", options=["30D", "90D", "YTD", "All"], key="nx_timeframe", label_visibility="collapsed")
 with header_cols[2]:
-    with st.popover("Date", icon=":material/calendar_today:", use_container_width=True):
+    with st.popover("Date", icon=":material/calendar_today:", width="stretch"):
         if not all_dates.empty:
             st.date_input("Choose date range", min_value=min_date, max_value=max_date,
                           key="nx_date_range", format="YYYY-MM-DD",
@@ -577,14 +577,14 @@ with header_cols[2]:
         else:
             st.caption("No dated records are available.")
 with header_cols[3]:
-    if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
+    if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", width="stretch"):
         st.cache_data.clear()
         st.rerun()
 with header_cols[4]:
-    with st.popover("Export", icon=":material/download:", use_container_width=True):
+    with st.popover("Export", icon=":material/download:", width="stretch"):
             st.download_button(
                 "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
-                file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
+                file_name="nexora_filtered_sales.csv", mime="text/csv", width="stretch",
             )
             try:
                 excel_buffer = BytesIO()
@@ -594,7 +594,7 @@ with header_cols[4]:
                     "Download Excel", data=excel_buffer.getvalue(),
                     file_name="nexora_filtered_sales.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    use_container_width=True,
+                    width="stretch",
                 )
             except Exception:
                 st.caption("Excel export requires openpyxl. CSV export is available.")
@@ -697,7 +697,7 @@ if page == "Overview":
             st.markdown(f'<span class="nx-delta {delta_class}">{html.escape(str(rev_delta or "No comparison"))}</span><div class="nx-card-sub" style="margin-top:9px">Won opportunity close value · source currency unconfirmed</div>', unsafe_allow_html=True)
             trend = revenue_trend(filtered)
             if trend is not None:
-                st.plotly_chart(style_fig(trend, 270), use_container_width=True, config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
+                st.plotly_chart(style_fig(trend, 270), width="stretch", config={"displayModeBar": False, "responsive": True, "scrollZoom": False})
             else:
                 st.caption("No won opportunities with close dates in this filter selection.")
     with hero_right:
@@ -821,11 +821,11 @@ if page == "Overview":
                 with st.expander("AI diagnostic information"):
                     st.code(f"Error type: {type(exc).__name__}")
         with ai_actions[0]:
-            if st.button("Generate AI Insights", type="primary", key="overview_ai_button", icon=":material/auto_awesome:", use_container_width=True):
+            if st.button("Generate AI Insights", type="primary", key="overview_ai_button", icon=":material/auto_awesome:", width="stretch"):
                 run_overview_ai()
         for idx, (label, focus) in enumerate(zip(ai_prompts, ai_focuses), start=1):
             with ai_actions[idx]:
-                if st.button(label, key=f"nx_ai_quick_{idx}", help="Generate a focused summary from the current filtered dataset.", use_container_width=True):
+                if st.button(label, key=f"nx_ai_quick_{idx}", help="Generate a focused summary from the current filtered dataset.", width="stretch"):
                     run_overview_ai(focus)
 
     if st.session_state.get("nx_ai_report") and st.session_state.get("nx_ai_scope") == scope_signature:
@@ -868,7 +868,7 @@ elif page == "Sales Team":
     display["win_rate"] = display["win_rate"].map(lambda x: f"{x:.2f}%" if pd.notna(x) else "N/A")
     display["won_revenue"] = display["won_revenue"].map(lambda x: f"{x:,.2f}")
     display["avg_won_deal"] = display["avg_won_deal"].map(lambda x: f"{x:,.2f}" if pd.notna(x) else "N/A")
-    st.dataframe(display, use_container_width=True, hide_index=True)
+    st.dataframe(display, width="stretch", hide_index=True)
     st.download_button("Download team leaderboard CSV", display.to_csv(index=False).encode(), "nexora_team_leaderboard.csv", "text/csv")
 
 # ------------------------------
@@ -895,7 +895,7 @@ elif page == "Product & Accounts":
     pdisp["win_rate"] = pdisp["win_rate"].map(lambda x: f"{x:.2f}%" if pd.notna(x) else "N/A")
     pdisp["won_revenue"] = pdisp["won_revenue"].map(lambda x: f"{x:,.2f}")
     pdisp["avg_won_deal"] = pdisp["avg_won_deal"].map(lambda x: f"{x:,.2f}" if pd.notna(x) else "N/A")
-    st.dataframe(pdisp, use_container_width=True, hide_index=True)
+    st.dataframe(pdisp, width="stretch", hide_index=True)
     st.subheader("Account Intelligence")
     accounts = breakdown(filtered.dropna(subset=["account"]), "account").merge(
         data[["account", "sector"]].drop_duplicates(), on="account", how="left")
@@ -903,7 +903,7 @@ elif page == "Product & Accounts":
     adisp["win_rate"] = adisp["win_rate"].map(lambda x: f"{x:.2f}%" if pd.notna(x) else "N/A")
     adisp["won_revenue"] = adisp["won_revenue"].map(lambda x: f"{x:,.2f}")
     adisp["avg_won_deal"] = adisp["avg_won_deal"].map(lambda x: f"{x:,.2f}" if pd.notna(x) else "N/A")
-    st.dataframe(adisp, use_container_width=True, hide_index=True)
+    st.dataframe(adisp, width="stretch", hide_index=True)
 
 # ------------------------------
 # Opportunity Explorer
@@ -949,7 +949,7 @@ elif page == "Opportunity Explorer":
     )
     st.dataframe(
         stage_style,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=440,
         column_config={
@@ -996,7 +996,7 @@ elif page == "AI Insights":
         st.write(f"**Sectors:** {', '.join(selected_sectors) or 'None'}")
         st.write(f"**Stages:** {', '.join(selected_stages) or 'None'}")
         st.write(f"**Date range:** {date_range}")
-    if st.button("Generate AI Insights for Selected Filters", type="primary", key="ai_page_button", icon=":material/auto_awesome:", use_container_width=True):
+    if st.button("Generate AI Insights for Selected Filters", type="primary", key="ai_page_button", icon=":material/auto_awesome:", width="stretch"):
         try:
             report = generate_ai_report(filtered)
             if report:
