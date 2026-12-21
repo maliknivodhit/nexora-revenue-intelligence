@@ -355,20 +355,23 @@ stages = [s for s in ["Prospecting", "Engaging", "Won", "Lost"] if s in stage_va
 if data["deal_stage"].isna().any():
     stages.append(UNASSIGNED)
 
-def set_all_filters():
-    for key in [
-        "nx_regions", "nx_managers", "nx_agents",
-        "nx_products", "nx_sectors", "nx_stages",
-    ]:
-        st.session_state[key] = []
-    if not all_dates.empty:
-        st.session_state["nx_date_range"] = (min_date, max_date)
-
 all_dates = data["effective_date"].dropna()
 if not all_dates.empty:
     min_date, max_date = all_dates.min().date(), all_dates.max().date()
 else:
     min_date = max_date = None
+
+def set_all_filters():
+    # Streamlit runs this callback before recreating the keyed widgets.
+    for key in [
+        "nx_regions", "nx_managers", "nx_agents",
+        "nx_products", "nx_sectors", "nx_stages",
+    ]:
+        st.session_state[key] = []
+    if min_date is not None and max_date is not None:
+        st.session_state["nx_date_range"] = (min_date, max_date)
+    st.session_state["nx_timeframe"] = "All"
+    st.session_state["nx_timeframe_applied"] = "All"
 
 for key in [
     "nx_regions", "nx_managers", "nx_agents",
@@ -439,11 +442,13 @@ with st.expander(filter_expander_label, expanded=False):
     with f7:
         currency_symbol = st.selectbox("Revenue unit", ["Unspecified", "₹", "$", "€", "£"], index=0, help="Only select a symbol if you have independently verified the source dataset currency.")
     with f8:
-        if st.button("Reset filters", key="nx_reset_filters", icon=":material/restart_alt:", width="stretch"):
-            set_all_filters()
-            st.session_state["nx_timeframe"] = "All"
-            st.session_state["nx_timeframe_applied"] = "All"
-            st.rerun()
+        st.button(
+            "Reset filters",
+            key="nx_reset_filters",
+            icon=":material/restart_alt:",
+            width="stretch",
+            on_click=set_all_filters,
+        )
     date_range = st.session_state.get("nx_date_range", (min_date, max_date)) if not all_dates.empty else ()
 
 # ------------------------------
