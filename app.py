@@ -565,9 +565,9 @@ REPORT: Executive summary; KPI analysis; regional/manager observations; product/
     return getattr(response, "text", None)
 
 # ------------------------------
-# Header: title and actions occupy separate rows
+# Header: title and compact actions share one aligned row
 # ------------------------------
-header_cols = st.columns([3, 0.7, 0.7], gap="small", vertical_alignment="top")
+header_cols = st.columns([3, 0.7, 0.7], gap="small")
 with header_cols[0]:
     st.markdown(
         f'<div class="nx-topline">'
