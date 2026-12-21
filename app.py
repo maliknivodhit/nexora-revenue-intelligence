@@ -172,42 +172,42 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px so
 """
 st.markdown(CSS, unsafe_allow_html=True)
 
-// ------------------------------
- // Persistent workspace navigation
- // Render this BEFORE database loading so navigation remains visible
- // even when Neon is temporarily unavailable.
- // ------------------------------
- if "nx_page" not in st.session_state:
-     st.session_state["nx_page"] = "Overview"
+# ------------------------------
+# Persistent workspace navigation
+# Render this BEFORE database loading so navigation remains visible
+# even when Neon is temporarily unavailable.
+# ------------------------------
+if "nx_page" not in st.session_state:
+    st.session_state["nx_page"] = "Overview"
 
- st.sidebar.markdown(
-     '<p class="nx-brand">NEX<span>O</span>RA</p><p class="nx-brand-sub">Revenue Intelligence</p>',
-     unsafe_allow_html=True,
- )
- st.sidebar.caption("Historical CRM analytics workspace")
- st.sidebar.divider()
- st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
- nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
- if st.session_state["nx_page"] not in nav_items:
-     st.session_state["nx_page"] = "Overview"
- nav_icons = {
-     "Overview": ":material/dashboard:",
-     "Sales Team": ":material/groups:",
-     "Product & Accounts": ":material/inventory_2:",
-     "Opportunity Explorer": ":material/manage_search:",
-     "AI Insights": ":material/auto_awesome:",
- }
- for nav_item in nav_items:
-     if st.sidebar.button(
-         nav_item,
-         key=f"nx_nav_{nav_items.index(nav_item)}",
-         type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
-         icon=nav_icons[nav_item],
-         use_container_width=True,
-     ):
-         st.session_state["nx_page"] = nav_item
-         st.rerun()
- page = st.session_state["nx_page"]
+st.sidebar.markdown(
+    '<p class="nx-brand">NEX<span>O</span>RA</p><p class="nx-brand-sub">Revenue Intelligence</p>',
+    unsafe_allow_html=True,
+)
+st.sidebar.caption("Historical CRM analytics workspace")
+st.sidebar.divider()
+st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
+nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
+if st.session_state["nx_page"] not in nav_items:
+    st.session_state["nx_page"] = "Overview"
+nav_icons = {
+    "Overview": ":material/dashboard:",
+    "Sales Team": ":material/groups:",
+    "Product & Accounts": ":material/inventory_2:",
+    "Opportunity Explorer": ":material/manage_search:",
+    "AI Insights": ":material/auto_awesome:",
+}
+for nav_item in nav_items:
+    if st.sidebar.button(
+        nav_item,
+        key=f"nx_nav_{nav_items.index(nav_item)}",
+        type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
+        icon=nav_icons[nav_item],
+        use_container_width=True,
+    ):
+        st.session_state["nx_page"] = nav_item
+        st.rerun()
+page = st.session_state["nx_page"]
 
 # ------------------------------
 # Plotly theme and reusable helpers
