@@ -405,7 +405,23 @@ if not all_dates.empty and st.session_state.get("nx_timeframe_applied") not in (
     st.session_state["nx_date_range"] = (start_day, end_day)
     st.session_state["nx_timeframe_applied"] = timeframe
 
-with st.expander("Global Filters", expanded=False):
+active_filter_count = sum(bool(st.session_state.get(key, [])) for key in [
+    "nx_regions", "nx_managers", "nx_agents",
+    "nx_products", "nx_sectors", "nx_stages",
+])
+if st.session_state.get("nx_timeframe", "All") != "All":
+    active_filter_count += 1
+current_date_range = st.session_state.get("nx_date_range")
+if (
+    isinstance(current_date_range, (tuple, list)) and len(current_date_range) == 2
+    and min_date is not None and max_date is not None
+    and (current_date_range[0] != min_date or current_date_range[1] != max_date)
+    and st.session_state.get("nx_timeframe", "All") == "All"
+):
+    active_filter_count += 1
+filter_expander_label = f"Global Filters ({active_filter_count} active)" if active_filter_count else "Global Filters"
+
+with st.expander(filter_expander_label, expanded=False):
     f1, f2, f3, f4 = st.columns(4, gap="small")
     f5, f6, f7, f8 = st.columns(4, gap="small")
     with f1:
@@ -429,20 +445,6 @@ with st.expander("Global Filters", expanded=False):
             st.session_state["nx_timeframe_applied"] = "All"
             st.rerun()
     date_range = st.session_state.get("nx_date_range", (min_date, max_date)) if not all_dates.empty else ()
-
-active_filter_chips = []
-for label, chosen, available in [
-    ("Region", selected_regions, regions), ("Manager", selected_managers, managers),
-    ("Rep", selected_agents, agents), ("Product", selected_products, products),
-    ("Sector", selected_sectors, sectors), ("Stage", selected_stages, stages),
-]:
-    if len(chosen) < len(available):
-        for item in chosen:
-            active_filter_chips.append(f'<span class="nx-filter-chip">{html.escape(label)}: {html.escape(str(item))}</span>')
-if isinstance(date_range, (tuple, list)) and len(date_range) == 2 and (date_range[0] != min_date or date_range[1] != max_date):
-    active_filter_chips.append(f'<span class="nx-filter-chip">Date: {date_range[0]} – {date_range[1]}</span>')
-if active_filter_chips:
-    st.markdown('<div class="nx-filter-chips"><span class="nx-filter-chip-label">Active filters</span>' + ''.join(active_filter_chips) + '</div>', unsafe_allow_html=True)
 
 # ------------------------------
 # Apply global filters
@@ -560,14 +562,14 @@ header_cols = st.columns([2.4, 2.0, 1.0, 0.9, 0.9], gap="small", vertical_alignm
 with header_cols[0]:
     st.markdown(
         f'<div class="nx-page-title">{html.escape(page)}</div>'
-        '<div class="nx-subtitle">Historical sales performance, conversion and revenue intelligence.</div>'
+        f'<div class="nx-subtitle">{ "Inspect, search, and export individual CRM opportunity records." if page == "Opportunity Explorer" else "Historical sales performance, conversion and revenue intelligence." }</div>'
         f'<div class="nx-updated">HISTORICAL CRM DATASET · WORKSPACE SESSION · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>',
         unsafe_allow_html=True,
     )
 with header_cols[1]:
     st.segmented_control("Timeframe", options=["30D", "90D", "YTD", "All"], key="nx_timeframe", label_visibility="collapsed")
 with header_cols[2]:
-    with st.popover("📅 Date", use_container_width=True):
+    with st.popover("Date", icon=":material/calendar_today:", use_container_width=True):
         if not all_dates.empty:
             st.date_input("Choose date range", min_value=min_date, max_value=max_date,
                           key="nx_date_range", format="YYYY-MM-DD",
@@ -907,8 +909,11 @@ elif page == "Product & Accounts":
 # Opportunity Explorer
 # ------------------------------
 elif page == "Opportunity Explorer":
-    st.subheader("Search and inspect historical opportunities")
-    q = st.text_input("Search by opportunity ID, account, product, representative or manager", placeholder="Type to search...")
+    q = st.text_input(
+        "Search opportunities",
+        placeholder="Search by opportunity ID, account, product, rep, or manager...",
+        label_visibility="collapsed",
+    )
     exp = filtered.copy()
     if q.strip():
         search_cols = ["opportunity_id", "account", "product", "sales_agent", "manager", "regional_office"]
@@ -917,8 +922,50 @@ elif page == "Opportunity Explorer":
             mask |= exp[c].fillna("").astype(str).str.contains(q.strip(), case=False, regex=False)
         exp = exp[mask]
     cols = ["opportunity_id", "account", "sector_display", "product", "sales_agent", "manager", "regional_office", "deal_stage", "engage_date", "close_date", "close_value"]
+    display = exp[cols].sort_values("close_date", ascending=False, na_position="last").copy()
+    display["sector_display"] = display["sector_display"].astype("string").str.title()
+    display = display.rename(columns={
+        "opportunity_id": "Opportunity ID",
+        "account": "Account",
+        "sector_display": "Sector",
+        "product": "Product",
+        "sales_agent": "Sales Rep",
+        "manager": "Manager",
+        "regional_office": "Region",
+        "deal_stage": "Stage",
+        "engage_date": "Engaged",
+        "close_date": "Closed",
+        "close_value": "Value",
+    })
     st.caption(f"{len(exp):,} matching opportunities · {len(filtered):,} after global filters")
-    st.dataframe(exp[cols].sort_values("close_date", ascending=False, na_position="last"), use_container_width=True, hide_index=True, height=440)
+    stage_style = display.style.map(
+        lambda value: (
+            "color: #1B4332; font-weight: 600" if value == "Won"
+            else "color: #B84A39; font-weight: 600" if value == "Lost"
+            else "color: #B45309; font-weight: 600" if value == "Engaging"
+            else ""
+        ),
+        subset=["Stage"],
+    )
+    st.dataframe(
+        stage_style,
+        use_container_width=True,
+        hide_index=True,
+        height=440,
+        column_config={
+            "Opportunity ID": st.column_config.TextColumn("Opportunity ID"),
+            "Account": st.column_config.TextColumn("Account"),
+            "Sector": st.column_config.TextColumn("Sector"),
+            "Product": st.column_config.TextColumn("Product"),
+            "Sales Rep": st.column_config.TextColumn("Sales Rep"),
+            "Manager": st.column_config.TextColumn("Manager"),
+            "Region": st.column_config.TextColumn("Region"),
+            "Stage": st.column_config.TextColumn("Stage"),
+            "Engaged": st.column_config.DateColumn("Engaged", format="YYYY-MM-DD"),
+            "Closed": st.column_config.DateColumn("Closed", format="YYYY-MM-DD"),
+            "Value": st.column_config.NumberColumn("Value", format="%,d"),
+        },
+    )
     st.download_button("Download search results CSV", exp[cols].to_csv(index=False).encode(), "nexora_opportunity_results.csv", "text/csv")
     if not exp.empty:
         selected_id = st.selectbox("Open opportunity details", exp["opportunity_id"].astype(str).tolist())
