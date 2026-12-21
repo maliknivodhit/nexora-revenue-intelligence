@@ -108,9 +108,15 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.nx-ai-marker) [data-testid=
 .stDownloadButton>button[kind="primary"],.stDownloadButton>button[kind="primary"] *{color:#FFFFFF!important}
 .stDownloadButton>button{width:100%}
 [data-baseweb="select"]>div,[data-baseweb="input"]>div,[data-baseweb="textarea"]>div{background:#fff!important;border:1px solid var(--line)!important;border-radius:5px!important;color:var(--ink)!important}
-[data-baseweb="tag"]{background:#ECEAE4!important;border:1px solid #ECEAE4!important;border-radius:5px!important}
-[data-baseweb="tag"] span,[data-baseweb="tag"] div,[data-baseweb="tag"] svg{color:#141413!important;fill:#141413!important}
-[data-baseweb="tag"] button{color:#141413!important;background:transparent!important}
+[data-baseweb="tag"]{background:#E8F3EE!important;border:1px solid #C9DED2!important;border-radius:5px!important}
+[data-baseweb="tag"] span,[data-baseweb="tag"] div,[data-baseweb="tag"] svg{color:#1B4332!important;fill:#1B4332!important}
+[data-baseweb="tag"] button{color:#1B4332!important;background:transparent!important}
+.nx-header-actions [data-testid="stButton"] button,
+.nx-header-actions [data-testid="stPopover"]>button,
+.nx-header-actions [data-testid="stPopover"] button,
+.nx-header-actions [data-testid="stSegmentedControl"] button{white-space:nowrap!important;min-width:max-content!important}
+.nx-header-actions [data-testid="stSegmentedControl"]{white-space:nowrap!important;min-width:0!important}
+.nx-header-actions [data-testid="stPopover"]{min-width:0!important}
 [data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"]{background:#fff!important;color:var(--ink)!important}
 [role="option"]{color:var(--ink)!important}
 input,textarea{color:var(--ink)!important}
@@ -353,11 +359,11 @@ if data["deal_stage"].isna().any():
     stages.append(UNASSIGNED)
 
 def set_all_filters():
-    for key, options in [
-        ("nx_regions", regions), ("nx_managers", managers), ("nx_agents", agents),
-        ("nx_products", products), ("nx_sectors", sectors), ("nx_stages", stages),
+    for key in [
+        "nx_regions", "nx_managers", "nx_agents",
+        "nx_products", "nx_sectors", "nx_stages",
     ]:
-        st.session_state[key] = list(options)
+        st.session_state[key] = []
     if not all_dates.empty:
         st.session_state["nx_date_range"] = (min_date, max_date)
 
@@ -367,12 +373,12 @@ if not all_dates.empty:
 else:
     min_date = max_date = None
 
-for key, options in [
-    ("nx_regions", regions), ("nx_managers", managers), ("nx_agents", agents),
-    ("nx_products", products), ("nx_sectors", sectors), ("nx_stages", stages),
+for key in [
+    "nx_regions", "nx_managers", "nx_agents",
+    "nx_products", "nx_sectors", "nx_stages",
 ]:
     if key not in st.session_state:
-        st.session_state[key] = list(options)
+        st.session_state[key] = []
 
 if not all_dates.empty and "nx_date_range" not in st.session_state:
     st.session_state["nx_date_range"] = (min_date, max_date)
@@ -392,34 +398,30 @@ if not all_dates.empty and st.session_state.get("nx_timeframe_applied") not in (
     st.session_state["nx_date_range"] = (start_day, end_day)
     st.session_state["nx_timeframe_applied"] = timeframe
 
-with st.expander("Global Filters — All Selected", expanded=False):
-    st.markdown('<div class="nx-filter-label">Global filters · apply across all workspaces</div>', unsafe_allow_html=True)
+with st.expander("Global Filters", expanded=False):
     f1, f2, f3, f4 = st.columns(4, gap="small")
     f5, f6, f7, f8 = st.columns(4, gap="small")
     with f1:
-        selected_regions = st.multiselect("Region", regions, key="nx_regions", placeholder="All regions")
+        selected_regions = st.multiselect("Region", regions, key="nx_regions", placeholder=f"All regions ({len(regions)})")
     with f2:
-        selected_managers = st.multiselect("Manager", managers, key="nx_managers", placeholder="All managers")
+        selected_managers = st.multiselect("Manager", managers, key="nx_managers", placeholder=f"All managers ({len(managers)})")
     with f3:
-        selected_agents = st.multiselect("Sales representative", agents, key="nx_agents", placeholder="All representatives")
+        selected_agents = st.multiselect("Sales representative", agents, key="nx_agents", placeholder=f"All reps ({len(agents)})")
     with f4:
-        selected_products = st.multiselect("Product", products, key="nx_products", placeholder="All products")
+        selected_products = st.multiselect("Product", products, key="nx_products", placeholder=f"All products ({len(products)})")
     with f5:
-        selected_sectors = st.multiselect("Customer sector", sectors, key="nx_sectors", placeholder="All sectors")
+        selected_sectors = st.multiselect("Customer sector", sectors, key="nx_sectors", placeholder=f"All sectors ({len(sectors)})")
     with f6:
-        selected_stages = st.multiselect("Deal stage", stages, key="nx_stages", placeholder="All stages")
+        selected_stages = st.multiselect("Deal stage", stages, key="nx_stages", placeholder=f"All stages ({len(stages)})")
     with f7:
-        st.caption("Date range is managed from the Overview header.")
-        date_range = st.session_state.get("nx_date_range", (min_date, max_date)) if not all_dates.empty else ()
-    with f8:
         currency_symbol = st.selectbox("Revenue unit", ["Unspecified", "₹", "$", "€", "£"], index=0, help="Only select a symbol if you have independently verified the source dataset currency.")
-    reset_col, _ = st.columns([1, 7])
-    with reset_col:
+    with f8:
         if st.button("Reset filters", key="nx_reset_filters", icon=":material/restart_alt:", use_container_width=True):
             set_all_filters()
             st.session_state["nx_timeframe"] = "All"
             st.session_state["nx_timeframe_applied"] = "All"
             st.rerun()
+    date_range = st.session_state.get("nx_date_range", (min_date, max_date)) if not all_dates.empty else ()
 
 active_filter_chips = []
 for label, chosen, available in [
@@ -439,12 +441,12 @@ if active_filter_chips:
 # Apply global filters
 # ------------------------------
 base_filter = (
-    data["regional_office"].astype("string").fillna(UNASSIGNED).isin(selected_regions)
-    & data["manager"].astype("string").fillna(UNASSIGNED).isin(selected_managers)
-    & data["sales_agent"].astype("string").fillna(UNASSIGNED).isin(selected_agents)
-    & data["product"].astype("string").fillna(UNASSIGNED).isin(selected_products)
-    & data["sector_display"].astype("string").fillna(UNASSIGNED).isin(selected_sectors)
-    & data["deal_stage"].astype("string").fillna(UNASSIGNED).isin(selected_stages)
+    (True if not selected_regions else data["regional_office"].astype("string").fillna(UNASSIGNED).isin(selected_regions))
+    & (True if not selected_managers else data["manager"].astype("string").fillna(UNASSIGNED).isin(selected_managers))
+    & (True if not selected_agents else data["sales_agent"].astype("string").fillna(UNASSIGNED).isin(selected_agents))
+    & (True if not selected_products else data["product"].astype("string").fillna(UNASSIGNED).isin(selected_products))
+    & (True if not selected_sectors else data["sector_display"].astype("string").fillna(UNASSIGNED).isin(selected_sectors))
+    & (True if not selected_stages else data["deal_stage"].astype("string").fillna(UNASSIGNED).isin(selected_stages))
 )
 filtered = data.loc[base_filter].copy()
 if isinstance(date_range, (tuple, list)) and len(date_range) == 2:
@@ -542,7 +544,7 @@ REPORT: Executive summary; KPI analysis; regional/manager observations; product/
 # ------------------------------
 # Page heading and export actions
 # ------------------------------
-header_cols = st.columns([4, 1.15], gap="small", vertical_alignment="center")
+header_cols = st.columns([2.4, 2.0, 1.0, 0.9, 0.9], gap="small", vertical_alignment="center")
 with header_cols[0]:
     st.markdown(
         f'<div class="nx-page-title">{html.escape(page)}</div>'
@@ -551,23 +553,28 @@ with header_cols[0]:
         unsafe_allow_html=True,
     )
 with header_cols[1]:
-    action_cols = st.columns([1.0, 1.25, 1.0, 1.0], gap="small", vertical_alignment="center")
-    with action_cols[0]:
-        st.segmented_control("Timeframe", options=["30D", "90D", "YTD", "All"], key="nx_timeframe", label_visibility="collapsed")
-    with action_cols[1]:
-        with st.popover("📅 Date Range", use_container_width=True):
-            if not all_dates.empty:
-                st.date_input("Choose date range", min_value=min_date, max_value=max_date,
-                              key="nx_date_range", format="YYYY-MM-DD",
-                              on_change=lambda: st.session_state.__setitem__("nx_timeframe_applied", "Custom"))
-            else:
-                st.caption("No dated records are available.")
-    with action_cols[2]:
-        if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
-            st.cache_data.clear()
-            st.rerun()
-    with action_cols[3]:
-        with st.popover("Export", icon=":material/download:", use_container_width=True):
+    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
+    st.segmented_control("Timeframe", options=["30D", "90D", "YTD", "All"], key="nx_timeframe", label_visibility="collapsed")
+    st.markdown('</div>', unsafe_allow_html=True)
+with header_cols[2]:
+    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
+    with st.popover("📅 Date", use_container_width=True):
+        if not all_dates.empty:
+            st.date_input("Choose date range", min_value=min_date, max_value=max_date,
+                          key="nx_date_range", format="YYYY-MM-DD",
+                          on_change=lambda: st.session_state.__setitem__("nx_timeframe_applied", "Custom"))
+        else:
+            st.caption("No dated records are available.")
+    st.markdown('</div>', unsafe_allow_html=True)
+with header_cols[3]:
+    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
+    if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
+        st.cache_data.clear()
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
+with header_cols[4]:
+    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
+    with st.popover("Export", icon=":material/download:", use_container_width=True):
             st.download_button(
                 "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
                 file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
@@ -584,6 +591,7 @@ with header_cols[1]:
                 )
             except Exception:
                 st.caption("Excel export requires openpyxl. CSV export is available.")
+    st.markdown('</div>', unsafe_allow_html=True)
 
 # ------------------------------
 # Editorial overview metrics
