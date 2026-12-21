@@ -18,3 +18,14 @@
 ## Protected project state
 
 The existing Neon database, imported records, table schema, and Gemini integration are preserved. This project package contains no database migration or data reimport operation.
+
+## v11.0 — UX and reliability upgrade (development branch)
+
+- Corrected unchanged KPI comparisons: zero movement now displays as neutral rather than positive.
+- Improved narrow-screen spacing and KPI sizing; added reduced-motion support and clearer metric surfaces.
+- Standardised missing-value labels in opportunity detail views.
+- Replaced raw database and Gemini exception text in the interface with safer diagnostics that direct maintainers to Streamlit logs.
+- Added a regression test for neutral percentage and percentage-point comparisons.
+- Kept the existing Neon schema, historical CRM records, read-only query, and Gemini integration unchanged.
+
+This release is under validation on `nexora-ux-upgrade-v11`; it is not merged into the live `main` branch.
