@@ -26,7 +26,7 @@ st.set_page_config(
     page_title="NEXORA | Revenue Intelligence",
     page_icon="📊",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # ------------------------------
@@ -49,7 +49,7 @@ html,body,.stApp,[data-testid="stAppViewContainer"]{
  background-size:24px 24px!important;
 }
 *,*:before,*:after{box-sizing:border-box}
-.block-container{max-width:1540px!important;padding:1.05rem clamp(1rem,3vw,2.8rem) 3rem!important}
+.block-container{max-width:1380px!important;padding:1.5rem clamp(1rem,3vw,2.8rem) 3rem!important}
 h1,h2,h3,h4{color:var(--ink)!important;letter-spacing:-.025em!important}
 h1,.nx-page-title{font-family:var(--serif),Georgia,serif!important;font-weight:400!important;letter-spacing:-.025em!important}
 h1{font-size:2.25rem!important}
@@ -59,6 +59,8 @@ p,li,label,[data-testid="stMarkdownContainer"]{color:var(--ink)}
 [data-testid="stCaptionContainer"],.stCaption{color:var(--muted)!important}
 hr{border-color:var(--line)!important}
 [data-testid="stSidebar"]{display:none!important}
+header[data-testid="stHeader"],[data-testid="stHeader"]{display:none!important;height:0!important;visibility:hidden!important}
+#MainMenu,footer{visibility:hidden!important}
 .nx-navbar{display:flex;align-items:center;gap:18px;padding:0 0 13px;border-bottom:1px solid var(--line);margin-bottom:22px}
 .nx-brand{font-size:1.12rem;font-weight:800;letter-spacing:.18em;color:var(--ink)!important;white-space:nowrap}
 .nx-brand span{color:var(--green)!important}
@@ -70,7 +72,7 @@ hr{border-color:var(--line)!important}
 .nx-filter-label{font:600 .62rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)!important;margin-bottom:7px}
 .nx-card-title{font-size:.91rem;font-weight:700;color:var(--ink)!important;margin:2px 0 4px}
 .nx-card-sub{font-size:.7rem;color:var(--muted)!important;margin:0 0 8px;line-height:1.45}
-.nx-kpi{position:relative;background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:15px 16px!important;min-height:125px!important;box-shadow:none!important;transition:transform .2s ease,border-color .2s ease}
+.nx-kpi{position:relative;background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:15px 16px!important;min-height:185px!important;box-shadow:none!important;transition:transform .2s ease,border-color .2s ease}
 .nx-kpi:before{display:none}
 .nx-kpi-label{font:600 .62rem var(--mono)!important;letter-spacing:.07em!important;text-transform:uppercase;color:var(--muted)!important}
 .nx-kpi-value{font:600 clamp(1.35rem,1.8vw,1.8rem) var(--mono)!important;line-height:1.2;color:var(--ink)!important;margin:13px 0 8px!important;letter-spacing:-.06em}
@@ -89,12 +91,13 @@ hr{border-color:var(--line)!important}
  transition:background .18s ease,border-color .18s ease,transform .18s ease!important;
 }
 .stButton>button:hover,.stDownloadButton>button:hover{background:#F0EFEA!important;border-color:#BDBAB1!important;transform:translateY(-1px)}
-.stButton>button[kind="primary"]{background:var(--green)!important;border-color:var(--green)!important;color:white!important}
-[data-testid="stPopover"]>button{background:var(--green)!important;border-color:var(--green)!important;color:white!important}
+.stButton>button[kind="primary"],.stButton>button[kind="primary"] *,[data-testid="stPopover"]>button,[data-testid="stPopover"]>button *{background:var(--green)!important;border-color:var(--green)!important;color:#FFFFFF!important;fill:#FFFFFF!important}
+.stDownloadButton>button[kind="primary"],.stDownloadButton>button[kind="primary"] *{color:#FFFFFF!important}
 .stDownloadButton>button{width:100%}
 [data-baseweb="select"]>div,[data-baseweb="input"]>div,[data-baseweb="textarea"]>div{background:#fff!important;border:1px solid var(--line)!important;border-radius:5px!important;color:var(--ink)!important}
-[data-baseweb="tag"]{background:var(--green-soft)!important;border:1px solid #C9DED2!important}
-[data-baseweb="tag"] span{color:var(--green)!important}
+[data-baseweb="tag"]{background:#ECEAE4!important;border:1px solid #ECEAE4!important;border-radius:5px!important}
+[data-baseweb="tag"] span,[data-baseweb="tag"] div,[data-baseweb="tag"] svg{color:#141413!important;fill:#141413!important}
+[data-baseweb="tag"] button{color:#141413!important;background:transparent!important}
 [data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"]{background:#fff!important;color:var(--ink)!important}
 [role="option"]{color:var(--ink)!important}
 input,textarea{color:var(--ink)!important}
@@ -135,7 +138,7 @@ nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explor
 if st.session_state["nx_page"] not in nav_items:
     st.session_state["nx_page"] = "Overview"
 
-nav_cols = st.columns([1.25, 1, 1, 1.35, 1.35, 1.0, 0.9], gap="small")
+nav_cols = st.columns([1.25, 1, 1, 1.35, 1.35, 1.0], gap="small")
 with nav_cols[0]:
     st.markdown('<div class="nx-brand">NEX<span>O</span>RA</div><div class="nx-brand-sub">Revenue Intelligence</div>', unsafe_allow_html=True)
 for i, nav_item in enumerate(nav_items, start=1):
@@ -143,10 +146,6 @@ for i, nav_item in enumerate(nav_items, start=1):
         if st.button(nav_item, key=f"nx_nav_{i}", type="primary" if st.session_state["nx_page"] == nav_item else "secondary", use_container_width=True):
             st.session_state["nx_page"] = nav_item
             st.rerun()
-with nav_cols[6]:
-    if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
 page = st.session_state["nx_page"]
 
 # ------------------------------
@@ -155,7 +154,7 @@ page = st.session_state["nx_page"]
 # ------------------------------
 STAGE_COLORS = {
     "Prospecting": "#60A5FA", "Engaging": "#FBBF24",
-    "Won": "#34D399", "Lost": "#FB7185",
+    "Won": "#1B4332", "Lost": "#B84A39",
 }
 
 
@@ -171,9 +170,9 @@ def style_fig(fig, height=320):
                         font=dict(color="#FFFFFF", family="IBM Plex Mono, monospace", size=11)),
         uniformtext_minsize=10, uniformtext_mode="hide",
     )
-    fig.update_xaxes(gridcolor="rgba(20,20,19,.08)", zeroline=False, color="#5C5B57",
+    fig.update_xaxes(gridcolor="#ECEAE4", zeroline=False, color="#5C5B57", tickfont=dict(color="#5C5B57"),
                      automargin=True, fixedrange=True, linecolor="#E5E3DC")
-    fig.update_yaxes(gridcolor="rgba(20,20,19,.08)", zeroline=False, color="#5C5B57",
+    fig.update_yaxes(gridcolor="#ECEAE4", zeroline=False, color="#5C5B57", tickfont=dict(color="#5C5B57"),
                      automargin=True, fixedrange=False, linecolor="#E5E3DC")
     return fig
 
@@ -210,8 +209,8 @@ def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkli
         span = hi - lo or 1
         coords = [f"{2+i*96/(len(vals)-1):.1f},{23-((v-lo)/span)*19:.1f}" for i, v in enumerate(vals)]
         spark_colors = {
-            "Won Deals": "#10B981", "Won Revenue": "#10B981",
-            "Lost Deals": "#F43F5E", "Win Rate": "#818CF8",
+            "Won Deals": "#1B4332", "Won Revenue": "#1B4332",
+            "Lost Deals": "#B84A39", "Win Rate": "#818CF8",
             "Total Opportunities": "#38BDF8",
         }
         spark_color = spark_colors.get(str(title), "#38BDF8")
@@ -365,7 +364,7 @@ for key, options in [
 if not all_dates.empty and "nx_date_range" not in st.session_state:
     st.session_state["nx_date_range"] = (min_date, max_date)
 
-with st.container(border=True):
+with st.expander("Global Filters — All Selected", expanded=False):
     st.markdown('<div class="nx-filter-label">Global filters · apply across all workspaces</div>', unsafe_allow_html=True)
     f1, f2, f3, f4 = st.columns(4, gap="small")
     f5, f6, f7, f8 = st.columns(4, gap="small")
@@ -498,7 +497,7 @@ REPORT: Executive summary; KPI analysis; regional/manager observations; product/
 # ------------------------------
 # Page heading and export actions
 # ------------------------------
-header_cols = st.columns([4, 0.75], gap="small")
+header_cols = st.columns([4, 1.15], gap="small", vertical_alignment="center")
 with header_cols[0]:
     st.markdown(
         f'<div class="nx-page-title">{html.escape(page)}</div>'
@@ -507,23 +506,29 @@ with header_cols[0]:
         unsafe_allow_html=True,
     )
 with header_cols[1]:
-    with st.popover("Export", icon=":material/download:"):
-        st.download_button(
-            "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
-            file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
-        )
-        try:
-            excel_buffer = BytesIO()
-            with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
-                filtered.to_excel(writer, index=False, sheet_name="Filtered Opportunities")
+    action_cols = st.columns(2, gap="small")
+    with action_cols[0]:
+        if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
+            st.cache_data.clear()
+            st.rerun()
+    with action_cols[1]:
+        with st.popover("Export", icon=":material/download:"):
             st.download_button(
-                "Download Excel", data=excel_buffer.getvalue(),
-                file_name="nexora_filtered_sales.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+                "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
+                file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
             )
-        except Exception:
-            st.caption("Excel export requires openpyxl. CSV export is available.")
+            try:
+                excel_buffer = BytesIO()
+                with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
+                    filtered.to_excel(writer, index=False, sheet_name="Filtered Opportunities")
+                st.download_button(
+                    "Download Excel", data=excel_buffer.getvalue(),
+                    file_name="nexora_filtered_sales.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    use_container_width=True,
+                )
+            except Exception:
+                st.caption("Excel export requires openpyxl. CSV export is available.")
 
 # ------------------------------
 # Editorial overview metrics
@@ -675,7 +680,7 @@ if page == "Overview":
         conversion_fig = go.Figure()
         conversion_fig.add_trace(go.Scatter(
             x=pivot.index, y=pivot["Win rate"], mode="lines+markers", name="Win rate",
-            line=dict(color="#34D399", width=2.5), marker=dict(size=6),
+            line=dict(color="#1B4332", width=2.5), marker=dict(size=6),
             hovertemplate="%{x|%b %Y}<br>Win rate: %{y:.1f}%<extra></extra>",
         ))
         conversion_fig.update_layout(height=280, yaxis_title="Closed-deal win rate (%)", xaxis_title="Close month")
@@ -736,7 +741,7 @@ elif page == "Sales Team":
     with b:
         top = team.sort_values("won_revenue", ascending=False).head(12).sort_values("won_revenue")
         fig = px.bar(top, x="won_revenue", y="sales_agent", orientation="h", color="win_rate",
-                     color_continuous_scale=["#FB7185", "#FBBF24", "#34D399"])
+                     color_continuous_scale=["#B84A39", "#FBBF24", "#1B4332"])
         fig.update_layout(showlegend=False, xaxis_title="Won revenue", yaxis_title="", height=430,
                           coloraxis_colorbar_title="Win rate %")
         fig.update_xaxes(rangemode="tozero")
@@ -870,12 +875,12 @@ if page in ["Overview", "Sales Team", "Product & Accounts"] and not filtered.emp
         with c_left:
             cycle_summary = cycle.groupby("deal_stage", as_index=False)["cycle_days"].median()
             cycle_fig = px.bar(cycle_summary, x="deal_stage", y="cycle_days", color="deal_stage",
-                               color_discrete_map={"Won": "#34D399", "Lost": "#FB7185"}, text_auto=".0f")
+                               color_discrete_map={"Won": "#1B4332", "Lost": "#B84A39"}, text_auto=".0f")
             cycle_fig.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Median days", height=300)
             show_chart("Median Cycle by Outcome", "Valid closed records only", cycle_fig, 300)
         with c_right:
             cycle_box = px.box(cycle, x="deal_stage", y="cycle_days", color="deal_stage", points="outliers",
-                               color_discrete_map={"Won": "#34D399", "Lost": "#FB7185"})
+                               color_discrete_map={"Won": "#1B4332", "Lost": "#B84A39"})
             cycle_box.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Days", height=300)
             show_chart("Sales Cycle Distribution", "Spread of days from engagement to close", cycle_box, 300)
         if len(cycle) < 30:
