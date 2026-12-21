@@ -222,10 +222,10 @@ def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkli
         coords = [f"{2+i*96/(len(vals)-1):.1f},{23-((v-lo)/span)*19:.1f}" for i, v in enumerate(vals)]
         spark_colors = {
             "Won Deals": "#1B4332", "Won Revenue": "#1B4332",
-            "Lost Deals": "#B84A39", "Win Rate": "#818CF8",
-            "Total Opportunities": "#38BDF8",
+            "Lost Deals": "#B84A39", "Win Rate": "#64748B",
+            "Total Opportunities": "#141413",
         }
-        spark_color = spark_colors.get(str(title), "#38BDF8")
+        spark_color = spark_colors.get(str(title), "#64748B")
         spark = (
             '<svg class="nx-spark" viewBox="0 0 100 27" preserveAspectRatio="none" role="img" '
             f'aria-label="{html.escape(str(title))} monthly trend"><polyline points="{" ".join(coords)}" '
