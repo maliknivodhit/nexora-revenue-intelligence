@@ -80,6 +80,18 @@ header[data-testid="stHeader"],[data-testid="stHeader"]{display:none!important;h
 .nx-positive{background:var(--green-soft);color:var(--green)!important}.nx-negative{background:var(--red-soft);color:var(--red)!important}.nx-neutral{background:#F0EFEA;color:var(--muted)!important}
 .nx-spark{width:100%;height:20px;margin-top:auto;padding-top:4px}
 .nx-kpi:hover{transform:translateY(-2px);border-color:#B9C7BE!important}
+.nx-kpi-compact{min-height:112px!important;padding:12px 14px 8px!important}
+.nx-kpi-compact .nx-kpi-value{margin:9px 0 5px!important}
+.nx-kpi-compact .nx-spark{height:12px;padding-top:0}
+.nx-filter-chips{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-8px 0 18px}
+.nx-filter-chip{display:inline-flex;align-items:center;padding:4px 8px;border-radius:99px;background:#ECEAE4;color:#141413;font:500 .64rem var(--mono);white-space:nowrap}
+.nx-filter-chip-label{font:600 .62rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#5C5B57;margin-right:3px}
+.nx-progress{height:4px;background:#ECEAE4;border-radius:99px;overflow:hidden;margin-top:10px}
+.nx-progress>span{display:block;height:100%;background:#1B4332;border-radius:99px}
+.nx-quality{display:flex;align-items:center;gap:7px;font-size:.75rem;color:#5C5B57;margin-top:4px}
+.nx-quality-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 7px}
+.nx-ai-marker{display:none}
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.nx-ai-marker){background:#F1F5F2!important;border:1px solid #D8E2DC!important;border-left:3px solid #1B4332!important;border-radius:8px!important}
 .nx-card{background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:16px!important;box-shadow:none!important}
 [data-testid="stVerticalBlockBorderWrapper"]{background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:12px 14px!important;box-shadow:none!important}
 [data-testid="stVerticalBlockBorderWrapper"]>div{gap:.45rem!important}
@@ -366,7 +378,7 @@ if not all_dates.empty and "nx_date_range" not in st.session_state:
 if "nx_timeframe" not in st.session_state:
     st.session_state["nx_timeframe"] = "All"
 timeframe = st.session_state.get("nx_timeframe", "All")
-if not all_dates.empty and st.session_state.get("nx_timeframe_applied") != timeframe:
+if not all_dates.empty and st.session_state.get("nx_timeframe_applied") not in (timeframe, "Custom"):
     end_day = max_date
     if timeframe == "30D":
         start_day = max(min_date, end_day - timedelta(days=29))
@@ -756,7 +768,7 @@ if page == "Overview":
         ("Missing account", int(filtered["account"].isna().sum()), len(filtered)),
         ("Missing engagement date", int(filtered["engage_date"].isna().sum()), len(filtered)),
         ("Missing close date", int(filtered["close_date"].isna().sum()), len(filtered)),
-        ("Missing won value", int(filtered.loc[filtered["deal_stage"].eq("Won"), "close_value"].isna().sum()), max(int(filtered["deal_stage"].eq("Won").sum()), 1)),
+        ("Missing won value", int(filtered.loc[filtered["deal_stage"].eq("Won"), "close_value"].isna().sum()), max(len(filtered), 1)),
     ]
     for qcol, (qname, missing_count, denominator) in zip([qa, qb, qc, qd], quality_metrics):
         pct = missing_count / max(denominator, 1) * 100
