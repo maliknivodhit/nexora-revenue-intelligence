@@ -65,13 +65,17 @@ def delta_text(current: Any, prior: Any, mode: str = "percent", inverse: bool = 
     if current is None or prior is None or pd.isna(current) or pd.isna(prior) or prior == 0:
         return None, "neutral"
     diff = current - prior
+    if diff == 0:
+        if mode == "points":
+            return "— 0.00 pp vs prior", "neutral"
+        return "— 0.0% vs prior", "neutral"
     if mode == "points":
-        text = f"{'▲' if diff >= 0 else '▼'} {abs(diff):.2f} pp vs prior"
+        text = f"{'▲' if diff > 0 else '▼'} {abs(diff):.2f} pp vs prior"
     else:
         pct = diff / abs(prior) * 100
-        text = f"{'▲' if diff >= 0 else '▼'} {abs(pct):.1f}% vs prior"
+        text = f"{'▲' if diff > 0 else '▼'} {abs(pct):.1f}% vs prior"
     positive = diff < 0 if inverse else diff > 0
-    state = "positive" if diff == 0 or positive else "negative"
+    state = "positive" if positive else "negative"
     return text, state
 
 
