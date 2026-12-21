@@ -538,13 +538,23 @@ with header_cols[0]:
         unsafe_allow_html=True,
     )
 with header_cols[1]:
-    action_cols = st.columns(2, gap="small")
+    action_cols = st.columns([1.0, 1.25, 1.0, 1.0], gap="small", vertical_alignment="center")
     with action_cols[0]:
+        st.segmented_control("Timeframe", options=["30D", "90D", "YTD", "All"], key="nx_timeframe", label_visibility="collapsed")
+    with action_cols[1]:
+        with st.popover("📅 Date Range", use_container_width=True):
+            if not all_dates.empty:
+                st.date_input("Choose date range", min_value=min_date, max_value=max_date,
+                              key="nx_date_range", format="YYYY-MM-DD",
+                              on_change=lambda: st.session_state.__setitem__("nx_timeframe_applied", "Custom"))
+            else:
+                st.caption("No dated records are available.")
+    with action_cols[2]:
         if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
             st.cache_data.clear()
             st.rerun()
-    with action_cols[1]:
-        with st.popover("Export", icon=":material/download:"):
+    with action_cols[3]:
+        with st.popover("Export", icon=":material/download:", use_container_width=True):
             st.download_button(
                 "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
                 file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
@@ -596,16 +606,18 @@ def stage_chart(frame):
     for stage_name in order:
         count = int(values.get(stage_name, 0))
         if count:
+            share = count / total * 100
+            legend_name = f"{stage_name} · {share:.1f}%"
             fig.add_trace(go.Bar(
-                x=[count], y=["Opportunities"], orientation="h", name=stage_name,
+                x=[count], y=["Opportunities"], orientation="h", name=legend_name,
                 marker=dict(color=colors.get(stage_name, "#8B8982"), line=dict(width=0)),
-                text=[f"{count:,}"], textposition="inside",
-                hovertemplate=f"{stage_name}<br>{count:,} opportunities · {count/total:.1%}<extra></extra>",
+                text=[f"{share:.1f}%"], textposition="inside",
+                hovertemplate=f"{stage_name}<br>{count:,} opportunities · {share:.1f}%<extra></extra>",
             ))
-    fig.update_layout(barmode="stack", showlegend=True, height=190,
-                      margin=dict(l=8, r=8, t=18, b=36), xaxis_title="Opportunity share",
+    fig.update_layout(barmode="stack", showlegend=True, height=175,
+                      margin=dict(l=8, r=8, t=12, b=42), xaxis_title="Opportunity share",
                       yaxis=dict(showticklabels=False, showgrid=False, zeroline=False),
-                      legend=dict(orientation="h", y=-.28, x=0))
+                      legend=dict(orientation="h", y=-.32, x=0, traceorder="normal"))
     fig.update_xaxes(range=[0, total], showticklabels=False, showgrid=False, zeroline=False)
     return fig
 
@@ -650,6 +662,10 @@ if page == "Overview":
             st.markdown('<div class="nx-filter-label">Won revenue · selected period</div>', unsafe_allow_html=True)
             st.markdown(f'<div style="font:400 clamp(2.6rem,5vw,4.2rem) Instrument Serif,Georgia,serif;color:#141413;line-height:1.05">{html.escape(money_compact(cur["revenue"], currency_symbol))}</div>', unsafe_allow_html=True)
             rev_delta, rev_type = delta_text(cur["revenue"], prev["revenue"])
+            if not len(previous) and st.session_state.get("nx_timeframe", "All") == "All" and len(monthly_revenue):
+                avg_monthly = cur["revenue"] / max(len(monthly_revenue), 1)
+                rev_delta = f"Avg. Monthly: {money_compact(avg_monthly, currency_symbol)}"
+                rev_type = "neutral"
             delta_class = "nx-positive" if rev_type == "positive" else "nx-negative" if rev_type == "negative" else "nx-neutral"
             st.markdown(f'<span class="nx-delta {delta_class}">{html.escape(str(rev_delta or "No comparison"))}</span><div class="nx-card-sub" style="margin-top:9px">Won opportunity close value · source currency unconfirmed</div>', unsafe_allow_html=True)
             trend = revenue_trend(filtered)
@@ -667,7 +683,7 @@ if page == "Overview":
                 kpi_card(title, value, delta, dtype, tip, spark)
     stage_col, region_col = st.columns([1, 1.25], gap="medium")
     with stage_col:
-        show_chart("Pipeline composition", "Share of historical opportunity records by deal stage", stage_chart(filtered), 220)
+        show_chart("Pipeline composition", "Share of historical opportunity records by deal stage", stage_chart(filtered), 175)
     with region_col:
         reg = breakdown(filtered, "regional_office").sort_values("won_revenue", ascending=False)
         if not reg.empty:
@@ -679,16 +695,21 @@ if page == "Overview":
                     mode="lines", line=dict(color="#D6D3CD", width=2), showlegend=False, hoverinfo="skip",
                 ))
                 fig.add_trace(go.Scatter(
-                    x=[row["won_revenue"]], y=[row["regional_office"]], mode="markers",
+                    x=[row["won_revenue"]], y=[row["regional_office"]], mode="markers+text",
                     marker=dict(color="#1B4332", size=10),
+                    text=[money_compact(row["won_revenue"])],
+                    textposition="middle right",
+                    textfont=dict(family="IBM Plex Mono, monospace", size=10, color="#141413"),
                     name=str(row["regional_office"]),
                     hovertemplate=f'{html.escape(str(row["regional_office"]))}<br>Won revenue: {row["won_revenue"]:,.2f}<extra></extra>',
                     showlegend=False,
                 ))
+            max_region = float(reg["won_revenue"].max()) if not reg.empty else 0.0
             fig.update_layout(height=max(220, 45 * len(reg)), showlegend=False,
                               xaxis_title="Won revenue", yaxis_title="",
-                              margin=dict(l=8, r=16, t=10, b=35))
-            fig.update_xaxes(rangemode="tozero", showgrid=True)
+                              margin=dict(l=8, r=58, t=10, b=35))
+            fig.update_yaxes(autorange="reversed")
+            fig.update_xaxes(range=[0, max_region * 1.12 if max_region > 0 else 1], showgrid=True)
             show_chart("Regional performance", "Sorted descending", fig, max(220, 45 * len(reg)))
         else:
             st.info("No regional performance data for this selection.")
@@ -712,9 +733,17 @@ if page == "Overview":
         conversion_fig = go.Figure()
         conversion_fig.add_trace(go.Scatter(
             x=pivot.index, y=pivot["Win rate"], mode="lines+markers", name="Win rate",
-            line=dict(color="#1B4332", width=2.5), marker=dict(size=6),
+            line=dict(color="#1B4332", width=2.5), marker=dict(size=6, color="#1B4332"),
+            fill="tozeroy", fillcolor="rgba(27, 67, 50, 0.06)",
             hovertemplate="%{x|%b %Y}<br>Win rate: %{y:.1f}%<extra></extra>",
         ))
+        if cur["rate"] is not None:
+            conversion_fig.add_hline(
+                y=cur["rate"], line_dash="dash", line_color="#B45309", opacity=0.62,
+                annotation_text=f"{cur['rate']:.2f}% Avg",
+                annotation_position="top right",
+                annotation_font=dict(family="IBM Plex Mono, monospace", size=10, color="#B45309"),
+            )
         conversion_fig.update_layout(height=280, yaxis_title="Closed-deal win rate (%)", xaxis_title="Close month")
         conversion_fig.update_yaxes(range=[0, 100], ticksuffix="%")
         show_chart("Monthly Closed-Deal Win Rate", "Won ÷ (Won + Lost), by close month", conversion_fig, 280)
