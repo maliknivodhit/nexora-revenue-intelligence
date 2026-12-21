@@ -111,12 +111,9 @@ div[data-testid="stVerticalBlockBorderWrapper"]:has(.nx-ai-marker) [data-testid=
 [data-baseweb="tag"]{background:#E8F3EE!important;border:1px solid #C9DED2!important;border-radius:5px!important}
 [data-baseweb="tag"] span,[data-baseweb="tag"] div,[data-baseweb="tag"] svg{color:#1B4332!important;fill:#1B4332!important}
 [data-baseweb="tag"] button{color:#1B4332!important;background:transparent!important}
-.nx-header-actions [data-testid="stButton"] button,
-.nx-header-actions [data-testid="stPopover"]>button,
-.nx-header-actions [data-testid="stPopover"] button,
-.nx-header-actions [data-testid="stSegmentedControl"] button{white-space:nowrap!important;min-width:max-content!important}
-.nx-header-actions [data-testid="stSegmentedControl"]{white-space:nowrap!important;min-width:0!important}
-.nx-header-actions [data-testid="stPopover"]{min-width:0!important}
+.stButton>button,[data-testid="stPopover"]>button,[data-testid="stSegmentedControl"] button{white-space:nowrap!important;min-width:max-content!important}
+[data-testid="stSegmentedControl"]{white-space:nowrap!important;min-width:0!important}
+[data-testid="stPopover"]{min-width:0!important}
 [data-baseweb="popover"],[data-baseweb="menu"],[role="listbox"]{background:#fff!important;color:var(--ink)!important}
 [role="option"]{color:var(--ink)!important}
 input,textarea{color:var(--ink)!important}
@@ -380,6 +377,16 @@ for key in [
     if key not in st.session_state:
         st.session_state[key] = []
 
+# Migrate the previous "all options selected" defaults to the new empty-means-all model.
+if not st.session_state.get("nx_empty_means_all_v1"):
+    for key, options in [
+        ("nx_regions", regions), ("nx_managers", managers), ("nx_agents", agents),
+        ("nx_products", products), ("nx_sectors", sectors), ("nx_stages", stages),
+    ]:
+        if st.session_state.get(key) == list(options):
+            st.session_state[key] = []
+    st.session_state["nx_empty_means_all_v1"] = True
+
 if not all_dates.empty and "nx_date_range" not in st.session_state:
     st.session_state["nx_date_range"] = (min_date, max_date)
 if "nx_timeframe" not in st.session_state:
@@ -553,11 +560,8 @@ with header_cols[0]:
         unsafe_allow_html=True,
     )
 with header_cols[1]:
-    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
     st.segmented_control("Timeframe", options=["30D", "90D", "YTD", "All"], key="nx_timeframe", label_visibility="collapsed")
-    st.markdown('</div>', unsafe_allow_html=True)
 with header_cols[2]:
-    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
     with st.popover("📅 Date", use_container_width=True):
         if not all_dates.empty:
             st.date_input("Choose date range", min_value=min_date, max_value=max_date,
@@ -565,15 +569,11 @@ with header_cols[2]:
                           on_change=lambda: st.session_state.__setitem__("nx_timeframe_applied", "Custom"))
         else:
             st.caption("No dated records are available.")
-    st.markdown('</div>', unsafe_allow_html=True)
 with header_cols[3]:
-    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
     if st.button("Refresh", key="nx_top_refresh", icon=":material/refresh:", use_container_width=True):
         st.cache_data.clear()
         st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
 with header_cols[4]:
-    st.markdown('<div class="nx-header-actions">', unsafe_allow_html=True)
     with st.popover("Export", icon=":material/download:", use_container_width=True):
             st.download_button(
                 "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
@@ -591,7 +591,6 @@ with header_cols[4]:
                 )
             except Exception:
                 st.caption("Excel export requires openpyxl. CSV export is available.")
-    st.markdown('</div>', unsafe_allow_html=True)
 
 # ------------------------------
 # Editorial overview metrics
