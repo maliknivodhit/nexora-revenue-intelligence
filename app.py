@@ -54,15 +54,23 @@ h3{font-size:1.02rem!important;font-weight:700!important}
 p,li,label,[data-testid="stMarkdownContainer"]{color:var(--soft)}
 [data-testid="stCaptionContainer"],.stCaption{color:var(--muted)!important}
 hr{border-color:var(--line)!important}
+/* Keep Streamlit's native header controls available; the sidebar toggle lives here. */
 [data-testid="stHeader"]{
- height:3.25rem!important;min-height:3.25rem!important;
- background:rgba(8,14,25,.96)!important;border-bottom:1px solid var(--line)!important;
- position:sticky!important;top:0!important;z-index:999!important;
+ background:rgba(8,14,25,.96)!important;
+ border-bottom:1px solid var(--line)!important;
+ z-index:20!important;
 }
-[data-testid="stToolbar"],#MainMenu,footer,[data-testid="stDecoration"]{visibility:hidden!important}
+[data-testid="stToolbar"]{visibility:visible!important;opacity:1!important}
+[data-testid="stHeader"] button,
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapseButton"]{
+ visibility:visible!important;opacity:1!important;display:flex!important;
+}
+#MainMenu,footer,[data-testid="stDecoration"]{display:none!important}
 [data-testid="stSidebar"]{
  background:linear-gradient(180deg,#0D192A 0%,#0A1422 100%)!important;
  border-right:1px solid var(--line)!important;
+ visibility:visible!important;opacity:1!important;
 }
 [data-testid="stSidebar"]>div:first-child{padding:1.2rem .85rem 2rem!important}
 .nx-brand{font-size:1.55rem;font-weight:800;letter-spacing:.17em;color:#F7FBFF!important;margin:0}
@@ -112,21 +120,35 @@ input,textarea{color:#F1F5F9!important}
 [data-testid="stMetric"]{background:linear-gradient(145deg,#172A42,#101D30)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:13px!important}
 [data-testid="stMetricLabel"]{color:var(--muted)!important}
 [data-testid="stMetricValue"]{color:#F8FBFF!important}
-[data-testid="stPlotlyChart"]{width:100%!important;max-width:100%!important;min-width:0!important;background:transparent!important;padding:0!important;margin:0!important;overflow:hidden!important}
-[data-testid="stPlotlyChart"]>div,[data-testid="stPlotlyChart"] .js-plotly-plot,[data-testid="stPlotlyChart"] .plot-container,[data-testid="stPlotlyChart"] .svg-container{width:100%!important;max-width:100%!important;min-width:0!important}
-[data-testid="stSidebar"] [data-testid="stRadio"]>label{display:none!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]{display:flex!important;flex-direction:column!important;gap:6px!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]>label{
- display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;
- min-height:43px!important;padding:0 12px!important;margin:0!important;
- border:1px solid transparent!important;border-radius:9px!important;
+/* Let Plotly + Streamlit calculate chart dimensions. Do not resize Plotly's internal SVG nodes with CSS. */
+[data-testid="stPlotlyChart"]{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ background:transparent!important;padding:0!important;margin:0!important;
+ overflow:visible!important;
+}
+/* Keep navigation native and robust across Streamlit DOM updates. */
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]{
+ display:flex!important;flex-direction:column!important;gap:6px!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ width:100%!important;min-height:43px!important;padding:0 12px!important;
+ margin:0!important;border:1px solid transparent!important;border-radius:9px!important;
  background:transparent!important;color:#AFC2D8!important;cursor:pointer!important;
 }
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]>label:hover{background:#172A40!important;border-color:#29435F!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]>label:has(input:checked){background:#15334B!important;border-color:rgba(85,214,245,.3)!important;color:#F3FBFF!important;box-shadow:inset 3px 0 0 var(--accent)!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]>label>div:first-child{display:flex!important;visibility:visible!important;opacity:1!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] input{display:block!important;visibility:visible!important;opacity:1!important;accent-color:#55D6F5!important}
-[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"]>label p{color:inherit!important;font-size:.82rem!important;font-weight:650!important;margin:0!important}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:hover{
+ background:#172A40!important;border-color:#29435F!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked){
+ background:#15334B!important;border-color:rgba(85,214,245,.3)!important;
+ color:#F3FBFF!important;box-shadow:inset 3px 0 0 var(--accent)!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] input{
+ visibility:visible!important;opacity:1!important;accent-color:#55D6F5!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] label p{
+ color:inherit!important;font-size:.82rem!important;font-weight:650!important;margin:0!important;
+}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent)!important;outline-offset:3px!important}
 .nx-loader-wrap{min-height:54vh;display:flex;align-items:center;justify-content:center;padding:28px 12px}
 .nx-loader-panel{width:min(560px,100%);text-align:center;padding:42px 34px;border:1px solid #263c57;border-radius:20px;background:linear-gradient(145deg,#111f33,#0c1727);box-shadow:0 22px 70px rgba(0,0,0,.28)}
@@ -161,12 +183,11 @@ STAGE_COLORS = {
 
 
 def style_fig(fig, height=320):
-    # A single responsive sizing strategy: let Streamlit own the width,
-    # while Plotly owns a predictable height and compact margins.
+    # Streamlit controls the chart width; Plotly calculates its own SVG size.
+    # Avoid fixed widths and forced internal CSS dimensions that crop/zoom plots.
     fig.update_layout(
         template="plotly_dark",
         height=height,
-        width=None,
         autosize=True,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
