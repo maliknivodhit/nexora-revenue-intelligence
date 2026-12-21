@@ -54,19 +54,11 @@ h3{font-size:1.02rem!important;font-weight:700!important}
 p,li,label,[data-testid="stMarkdownContainer"]{color:var(--soft)}
 [data-testid="stCaptionContainer"],.stCaption{color:var(--muted)!important}
 hr{border-color:var(--line)!important}
-/* Keep Streamlit's native header controls available; the sidebar toggle lives here. */
-[data-testid="stHeader"]{
- background:rgba(8,14,25,.96)!important;
- border-bottom:1px solid var(--line)!important;
- z-index:20!important;
-}
-[data-testid="stToolbar"]{visibility:visible!important;opacity:1!important}
-[data-testid="stHeader"] button,
-[data-testid="stSidebarCollapsedControl"],
-[data-testid="stSidebarCollapseButton"]{
- visibility:visible!important;opacity:1!important;display:flex!important;
-}
+/* Minimal application chrome: keep the workspace clean and distraction-free. */
+header[data-testid="stHeader"],[data-testid="stToolbar"],
 #MainMenu,footer,[data-testid="stDecoration"]{display:none!important}
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="stSidebarCollapseButton"]{visibility:visible!important;opacity:1!important}
 [data-testid="stSidebar"]{
  background:linear-gradient(180deg,#0D192A 0%,#0A1422 100%)!important;
  border-right:1px solid var(--line)!important;
@@ -83,8 +75,10 @@ hr{border-color:var(--line)!important}
 .nx-page-title{font-size:clamp(1.65rem,2.4vw,2.15rem);line-height:1.12;font-weight:800;letter-spacing:-.05em;color:#F8FBFF!important;margin:7px 0 4px}
 .nx-subtitle{font-size:.84rem;color:#A7B9CC!important}
 .nx-updated{font-size:.68rem;color:#7189A5!important;margin-top:6px}
-.nx-actions{display:flex;align-items:center;gap:10px;margin:0 0 17px}
-.nx-info{font-size:.74rem;color:#B7C9DC!important;background:#102238;border:1px solid rgba(85,214,245,.18);border-radius:10px;padding:10px 13px;margin-bottom:18px}
+.nx-header-actions{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;padding-top:26px}
+.nx-currency-note{font-size:.62rem;line-height:1.4;color:#7189A5!important;margin:7px 0 0;padding:0 2px}
+.nx-card-title{font-size:.96rem;font-weight:750;color:#F4F8FD!important;margin:2px 0 4px}
+.nx-card-sub{font-size:.72rem;color:#8299B3!important;margin:0 0 8px;line-height:1.45}
 .nx-kpi{position:relative;overflow:hidden;background:linear-gradient(145deg,#172A42,#101D30)!important;border:1px solid rgba(151,177,207,.18)!important;border-radius:15px!important;padding:17px 18px!important;min-height:150px!important;height:150px!important;box-shadow:var(--shadow)!important;transition:transform .2s ease,border-color .2s ease}
 .nx-kpi:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:4px}
 .nx-kpi-label{font-size:.68rem!important;font-weight:750!important;letter-spacing:.08em!important;text-transform:uppercase;color:#9FB4CA!important}
@@ -94,17 +88,30 @@ hr{border-color:var(--line)!important}
 .nx-spark{width:100%;height:23px;margin-top:auto;padding-top:5px}
 .nx-kpi:hover{transform:translateY(-2px);border-color:rgba(85,214,245,.38)!important}
 .nx-card{background:linear-gradient(145deg,#111F32,#0D1929)!important;border:1px solid var(--line)!important;border-radius:15px!important;padding:16px!important;box-shadow:var(--shadow)!important}
+[data-testid="stVerticalBlockBorderWrapper"]{
+ background:#111827!important;border:1px solid rgba(255,255,255,.08)!important;
+ border-radius:12px!important;padding:12px 14px!important;box-shadow:0 8px 22px rgba(0,0,0,.12)!important
+}
+[data-testid="stVerticalBlockBorderWrapper"]>div{gap:.45rem!important}
 .nx-card-title{font-size:.96rem;font-weight:750;color:#F4F8FD!important;margin:2px 0 4px}
 .nx-card-sub{font-size:.72rem;color:#8299B3!important;margin:0 0 8px;line-height:1.45}
 .nx-note{font-size:.74rem;color:var(--muted)!important;margin:8px 0 14px}
 .nx-footer{border-top:1px solid var(--line);margin-top:28px;padding-top:12px;color:#71869E!important;font-size:.68rem}
 .stButton>button,.stDownloadButton>button,[data-testid="stPopover"]>button{
- min-height:2.55rem!important;border-radius:9px!important;border:1px solid #344D69!important;
- background:#172A42!important;color:#EAF5FF!important;font-weight:650!important;
- transition:background .16s ease,border-color .16s ease,transform .16s ease!important;
+ min-height:2.35rem!important;border-radius:9px!important;border:1px solid #334155!important;
+ background:transparent!important;color:#CBD5E1!important;font-weight:650!important;
+ transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease!important;
 }
-.stButton>button:hover,.stDownloadButton>button:hover,[data-testid="stPopover"]>button:hover{
- background:#203B5A!important;border-color:var(--accent)!important;transform:translateY(-1px)
+.stButton>button:hover,.stDownloadButton>button:hover{
+ background:rgba(255,255,255,.06)!important;border-color:#64748B!important;transform:translateY(-1px)
+}
+[data-testid="stPopover"]>button{
+ background:#0EA5E9!important;border-color:#0EA5E9!important;color:#F8FAFC!important;
+ box-shadow:0 2px 8px rgba(14,165,233,.16)!important
+}
+[data-testid="stPopover"]>button:hover{
+ background:#38BDF8!important;border-color:#38BDF8!important;color:#082F49!important;
+ box-shadow:0 4px 14px rgba(14,165,233,.35)!important;transform:translateY(-1px)
 }
 .stButton>button[kind="primary"]{background:linear-gradient(135deg,#0C91C7,#0874A9)!important;border-color:#38BDF8!important;color:white!important}
 .stDownloadButton>button{width:100%}
@@ -128,11 +135,11 @@ input,textarea{color:#F1F5F9!important}
 }
 /* Explicit sidebar navigation buttons; keep filters and other widgets native. */
 [data-testid="stSidebar"] .stButton>button{
- width:100%!important;min-height:2.7rem!important;height:auto!important;
+ width:100%!important;min-height:2.25rem!important;height:auto!important;
  display:flex!important;align-items:center!important;justify-content:flex-start!important;
- text-align:left!important;padding:.65rem .9rem!important;
- border-radius:9px!important;font-size:.84rem!important;font-weight:650!important;
- transform:none!important;
+ text-align:left!important;padding:.42rem .72rem!important;margin:0!important;
+ border-radius:8px!important;font-size:.82rem!important;font-weight:600!important;
+ transform:none!important;gap:.55rem!important;
 }
 [data-testid="stSidebar"] .stButton>button[kind="primary"]{
  background:#15334B!important;border-color:rgba(85,214,245,.42)!important;
@@ -240,10 +247,16 @@ def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkli
         lo, hi = min(vals), max(vals)
         span = hi - lo or 1
         coords = [f"{2+i*96/(len(vals)-1):.1f},{23-((v-lo)/span)*19:.1f}" for i, v in enumerate(vals)]
+        spark_colors = {
+            "Won Deals": "#10B981", "Won Revenue": "#10B981",
+            "Lost Deals": "#F43F5E", "Win Rate": "#818CF8",
+            "Total Opportunities": "#38BDF8",
+        }
+        spark_color = spark_colors.get(str(title), "#38BDF8")
         spark = (
             '<svg class="nx-spark" viewBox="0 0 100 27" preserveAspectRatio="none" role="img" '
             f'aria-label="{html.escape(str(title))} monthly trend"><polyline points="{" ".join(coords)}" '
-            'fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            f'fill="none" stroke="{spark_color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         )
     st.markdown(
         f'<div class="nx-kpi" aria-label="{html.escape(str(title), quote=True)}">'
@@ -255,23 +268,24 @@ def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkli
 
 
 def show_chart(title, subtitle, fig, height=320):
-    st.markdown(
-        f'<div class="nx-card-title">{html.escape(title)}</div>'
-        f'<div class="nx-card-sub">{html.escape(subtitle)}</div>',
-        unsafe_allow_html=True,
-    )
-    st.plotly_chart(
-        style_fig(fig, height),
-        use_container_width=True,
-        config={
-            "displayModeBar": False,
-            "displaylogo": False,
-            "responsive": True,
-            "scrollZoom": False,
-            "doubleClick": False,
-            "modeBarButtonsToRemove": ["zoom2d", "pan2d", "select2d", "lasso2d", "autoScale2d", "resetScale2d"],
-        },
-    )
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="nx-card-title">{html.escape(title)}</div>'
+            f'<div class="nx-card-sub">{html.escape(subtitle)}</div>',
+            unsafe_allow_html=True,
+        )
+        st.plotly_chart(
+            style_fig(fig, height),
+            use_container_width=True,
+            config={
+                "displayModeBar": False,
+                "displaylogo": False,
+                "responsive": True,
+                "scrollZoom": False,
+                "doubleClick": False,
+                "modeBarButtonsToRemove": ["zoom2d", "pan2d", "select2d", "lasso2d", "autoScale2d", "resetScale2d"],
+            },
+        )
 
 # ------------------------------
 # Database access
@@ -363,11 +377,19 @@ st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_h
 nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
 if st.session_state["nx_page"] not in nav_items:
     st.session_state["nx_page"] = "Overview"
+nav_icons = {
+    "Overview": ":material/dashboard:",
+    "Sales Team": ":material/groups:",
+    "Product & Accounts": ":material/inventory_2:",
+    "Opportunity Explorer": ":material/manage_search:",
+    "AI Insights": ":material/auto_awesome:",
+}
 for nav_item in nav_items:
     if st.sidebar.button(
         nav_item,
         key=f"nx_nav_{nav_items.index(nav_item)}",
         type="primary" if st.session_state["nx_page"] == nav_item else "secondary",
+        icon=nav_icons[nav_item],
         use_container_width=True,
     ):
         st.session_state["nx_page"] = nav_item
@@ -545,18 +567,19 @@ REPORT: Executive summary; KPI analysis; regional/manager observations; product/
 # ------------------------------
 # Header: title and actions occupy separate rows
 # ------------------------------
-st.markdown(
-    f'<div class="nx-topline">'
-    f'<div class="nx-breadcrumb">NEXORA <span> / </span> REVENUE INTELLIGENCE <span> / </span> HISTORICAL CRM</div>'
-    f'<div class="nx-page-title">{html.escape(page)}</div>'
-    '<div class="nx-subtitle">Historical sales performance, conversion and revenue intelligence.</div>'
-    f'<div class="nx-updated">Workspace session · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>'
-    '</div>',
-    unsafe_allow_html=True,
-)
-action_export, action_refresh = st.columns([1, 1], gap="small")
-with action_export:
-    with st.popover("Export", use_container_width=True, icon=":material/download:"):
+header_cols = st.columns([3, 0.7, 0.7], gap="small", vertical_alignment="top")
+with header_cols[0]:
+    st.markdown(
+        f'<div class="nx-topline">'
+        f'<div class="nx-breadcrumb">NEXORA <span> / </span> REVENUE INTELLIGENCE <span> / </span> HISTORICAL CRM</div>'
+        f'<div class="nx-page-title">{html.escape(page)}</div>'
+        '<div class="nx-subtitle">Historical sales performance, conversion and revenue intelligence.</div>'
+        f'<div class="nx-updated">Workspace session · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+with header_cols[1]:
+    with st.popover("Export", icon=":material/download:"):
         st.download_button(
             "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
             file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
@@ -573,15 +596,10 @@ with action_export:
             )
         except Exception:
             st.caption("Excel export requires openpyxl. CSV export is available.")
-with action_refresh:
-    if st.button("Refresh", icon=":material/refresh:", use_container_width=True):
+with header_cols[2]:
+    if st.button("Refresh", icon=":material/refresh:"):
         st.cache_data.clear()
         st.rerun()
-
-st.markdown(
-    '<div class="nx-info">ⓘ Revenue values retain the dataset’s numeric units. The source does not confirm a currency; choose a symbol in the sidebar only if independently verified.</div>',
-    unsafe_allow_html=True,
-)
 
 # ------------------------------
 # KPI row
@@ -599,6 +617,11 @@ for col, (title, value, delta_pair, spark, tip) in zip(cols, kpi_specs):
     delta, dtype = delta_pair
     with col:
         kpi_card(title, value, delta, dtype, tip, spark)
+with cols[4]:
+    st.markdown(
+        '<div class="nx-currency-note">Revenue uses the dataset’s numeric units; currency is unconfirmed. Select a symbol only if independently verified.</div>',
+        unsafe_allow_html=True,
+    )
 avg_won_label = f"{cur['avg']:,.2f}" if cur["avg"] is not None else "N/A"
 st.markdown(
     f'<div class="nx-note">Historical open records: <b>{cur["open"]:,}</b> &nbsp;·&nbsp; '
@@ -629,6 +652,10 @@ def stage_chart(frame):
         texttemplate="%{x:,}", textposition="outside", cliponaxis=False,
         hovertemplate="%{y}: %{x:,} opportunities<extra></extra>",
     )
+    try:
+        fig.update_traces(marker_cornerradius=6)
+    except ValueError:
+        pass
     fig.update_layout(showlegend=False, xaxis_title="Opportunity records", yaxis_title="", height=330,
                       margin=dict(l=12, r=42, t=8, b=32), bargap=.32)
     fig.update_xaxes(rangemode="tozero", range=[0, max(int(counts["count"].max() * 1.18), 1)], showline=True, linecolor="#475569")
@@ -651,16 +678,23 @@ def revenue_trend(frame):
     fig.add_trace(go.Scatter(
         x=m["month"], y=m["close_value"], mode="lines+markers", name="Monthly revenue",
         line=dict(color="#38BDF8", width=2.5), marker=dict(size=6, color="#7DD3FC"),
+        fill="tozeroy", fillcolor="rgba(56,189,248,0.10)",
         hovertemplate="%{x|%b %Y}<br>Won revenue: %{y:,.2f}<extra></extra>",
     ))
     rolling = m["close_value"].rolling(3, min_periods=1).mean()
     fig.add_trace(go.Scatter(
         x=m["month"], y=rolling, mode="lines", name="3-month average",
-        line=dict(color="#A1A1AA", width=2, dash="dot"),
+        line=dict(color="rgba(148,163,184,0.45)", width=2, dash="dot"),
         hovertemplate="%{x|%b %Y}<br>3-month average: %{y:,.2f}<extra></extra>",
     ))
-    fig.update_layout(height=330, yaxis_title="Won revenue", xaxis_title="Close month", margin=dict(l=12,r=12,t=8,b=35))
-    fig.update_yaxes(rangemode="tozero", tickformat="~s", zeroline=True, zerolinecolor="#64748B")
+    fig.update_layout(
+        height=330, yaxis_title="Won revenue", xaxis_title="Close month",
+        margin=dict(l=12,r=12,t=8,b=35), hovermode="x unified",
+        hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC")),
+    )
+    max_val = float(m["close_value"].max()) if not m.empty else 0.0
+    fig.update_yaxes(range=[0, max_val * 1.15 if max_val > 0 else 1], tickformat="~s",
+                     zeroline=True, zerolinecolor="#64748B")
     return fig
 
 # ------------------------------
@@ -684,9 +718,14 @@ if page == "Overview":
         fig = px.bar(reg, x="won_revenue", y="regional_office", orientation="h", text="won_revenue")
         fig.update_traces(marker_color="#38BDF8", texttemplate="%{x:,.0f}", textposition="outside", cliponaxis=False,
                           hovertemplate="%{y}<br>Won revenue: %{x:,.2f}<extra></extra>")
-        fig.update_layout(showlegend=False, xaxis_title="Won revenue", yaxis_title="", height=260, margin=dict(l=12,r=45,t=8,b=28))
+        try:
+            fig.update_traces(marker_cornerradius=6)
+        except ValueError:
+            pass
+        fig.update_layout(showlegend=False, xaxis_title="Won revenue", yaxis_title="", height=245,
+                          margin=dict(l=12,r=45,t=8,b=28), bargap=.45)
         fig.update_xaxes(rangemode="tozero", range=[0, max(float(reg["won_revenue"].max()) * 1.18, 1)])
-        show_chart("Won Revenue by Region", "Sorted ascending · same color represents the same metric", fig, 260)
+        show_chart("Won Revenue by Region", "Sorted descending · same color represents the same metric", fig, 245)
 
     st.subheader("Monthly Conversion Trend")
     closed_months = filtered[
