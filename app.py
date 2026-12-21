@@ -172,6 +172,108 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible {outline:2px s
  .nx-updated{text-align:left;white-space:normal}
  .nx-loader-panel{padding:32px 20px}
 }
+/* NEXORA v11.1 — cohesive visual system and motion polish */
+:root {
+ --bg:#070D18; --sidebar:#0A1424; --surface:#101C2D; --surface2:#14243A;
+ --surface3:#1B304B; --border:rgba(148,177,209,.16);
+ --text:#F4F8FD; --text2:#C5D3E3; --muted:#8296AE;
+ --cyan:#55D6F5; --blue:#6C9DFF; --green:#4ADEB5;
+ --shadow:0 16px 42px rgba(0,0,0,.24);
+}
+.stApp, [data-testid="stAppViewContainer"] {
+ background:
+  radial-gradient(ellipse at 78% -12%,rgba(38,115,178,.16),transparent 36%),
+  radial-gradient(ellipse at 4% 32%,rgba(23,75,121,.10),transparent 34%),
+  var(--bg)!important;
+}
+.block-container {max-width:1540px!important;padding:2.1rem clamp(1rem,2.6vw,2.6rem) 3rem!important;}
+[data-testid="stHeader"] {background:rgba(7,13,24,.72)!important;backdrop-filter:blur(16px)!important;}
+[data-testid="stSidebar"] {
+ background:linear-gradient(180deg,#0B1729 0%,#091321 100%)!important;
+ border-right:1px solid rgba(120,163,205,.16)!important;
+ box-shadow:12px 0 38px rgba(0,0,0,.12)!important;
+}
+[data-testid="stSidebar"] > div:first-child {padding:1.35rem .85rem!important;}
+.nx-brand {font-size:1.62rem!important;letter-spacing:.19em!important;}
+.nx-brand-sub {letter-spacing:.19em!important;color:#829CB8!important;}
+.nx-side-label {margin:18px 10px 9px!important;color:#6F8BA9!important;}
+[data-testid="stSidebar"] .stButton>button {
+ min-height:2.85rem!important;padding:.55rem .85rem!important;border-radius:11px!important;
+ color:#AFC2D8!important;font-weight:600!important;
+ transition:all .22s cubic-bezier(.2,.8,.2,1)!important;
+}
+[data-testid="stSidebar"] .stButton>button:hover {
+ background:linear-gradient(100deg,rgba(50,119,174,.20),rgba(36,73,111,.12))!important;
+ border-color:rgba(91,180,235,.25)!important;transform:translateX(3px)!important;color:#F2F8FF!important;
+}
+[data-testid="stSidebar"] .stButton>button[kind="primary"] {
+ background:linear-gradient(105deg,rgba(24,112,166,.34),rgba(31,71,112,.25))!important;
+ border:1px solid rgba(75,185,237,.36)!important;color:#E7F7FF!important;
+ box-shadow:inset 3px 0 0 #45C7F2,0 6px 18px rgba(0,0,0,.12)!important;
+}
+h1,h2,h3,h4 {letter-spacing:-.035em!important;}
+h1 {font-size:clamp(1.7rem,2.5vw,2.25rem)!important;}
+h2 {font-size:1.38rem!important;margin-top:1.65rem!important;}
+h3 {font-size:1.08rem!important;}
+.nx-topline {border-bottom:1px solid rgba(148,177,209,.14)!important;padding-bottom:18px!important;margin-bottom:24px!important;}
+.nx-page-title {font-size:clamp(1.55rem,2.2vw,2rem)!important;letter-spacing:-.045em!important;}
+.nx-kpi {
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(24,43,67,.96),rgba(13,25,42,.98))!important;
+ border:1px solid rgba(130,169,208,.20)!important;border-radius:17px!important;
+ padding:18px 19px!important;min-height:164px!important;height:164px!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.035)!important;
+ transition:transform .24s cubic-bezier(.2,.8,.2,1),border-color .24s ease,box-shadow .24s ease!important;
+}
+.nx-kpi:before {
+ content:"";position:absolute;inset:0 auto 0 0;width:3px;
+ background:linear-gradient(180deg,#5DE0F5,#568BFF);opacity:.72;
+}
+.nx-kpi:after {
+ content:"";position:absolute;width:150px;height:150px;right:-78px;top:-90px;border-radius:50%;
+ background:rgba(62,164,224,.10);filter:blur(2px);pointer-events:none;
+}
+.nx-kpi:hover {
+ transform:translateY(-4px)!important;border-color:rgba(82,196,239,.43)!important;
+ box-shadow:0 19px 38px rgba(0,0,0,.28),0 0 0 1px rgba(72,177,224,.06)!important;
+}
+.nx-kpi-label {font-size:.73rem!important;letter-spacing:.045em!important;text-transform:uppercase;color:#9EB4CC!important;}
+.nx-kpi-value {font-size:clamp(1.65rem,2vw,2.05rem)!important;letter-spacing:-.055em!important;margin:13px 0 8px!important;}
+.nx-card {
+ background:linear-gradient(145deg,rgba(17,31,50,.94),rgba(12,23,39,.98))!important;
+ border:1px solid rgba(130,169,208,.17)!important;border-radius:17px!important;
+ padding:18px!important;box-shadow:0 12px 32px rgba(0,0,0,.17)!important;
+ transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease!important;
+}
+.nx-card:hover {border-color:rgba(83,177,224,.28)!important;box-shadow:0 16px 38px rgba(0,0,0,.22)!important;}
+.nx-card-title {font-size:1.02rem!important;letter-spacing:-.02em!important;}
+.nx-card-sub {color:#8198B2!important;line-height:1.5!important;}
+[data-testid="stPlotlyChart"] {padding:8px 0 2px!important;}
+[data-testid="stMetric"] {
+ background:linear-gradient(145deg,rgba(24,43,67,.96),rgba(13,25,42,.98))!important;
+ border:1px solid rgba(130,169,208,.18)!important;border-radius:15px!important;
+ padding:16px!important;box-shadow:0 10px 26px rgba(0,0,0,.16)!important;
+ transition:transform .2s ease,border-color .2s ease!important;
+}
+[data-testid="stMetric"]:hover {transform:translateY(-2px);border-color:rgba(82,196,239,.35)!important;}
+.stButton>button,.stDownloadButton>button,[data-testid="stPopover"] button {
+ border-radius:11px!important;transition:all .2s cubic-bezier(.2,.8,.2,1)!important;
+}
+[data-testid="stDataFrame"],[data-testid="stTable"] {
+ border:1px solid rgba(130,169,208,.18)!important;border-radius:13px!important;overflow:hidden!important;
+}
+[data-testid="stExpander"] {
+ background:rgba(15,28,46,.72)!important;border:1px solid rgba(130,169,208,.17)!important;border-radius:13px!important;
+}
+[data-testid="stAlert"] {border-radius:12px!important;}
+[data-testid="stSidebarCollapseButton"],[data-testid="stSidebarCollapsedControl"] {z-index:100000!important;}
+/* Native browser title popups on KPI cards are intentionally removed. */
+.nx-kpi[title]:hover:after {display:none!important;}
+@media(max-width:900px) {
+ .block-container {padding:1.2rem .85rem 2rem!important;}
+ .nx-kpi {min-height:145px!important;height:145px!important;padding:15px!important;}
+}
+
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -248,7 +350,7 @@ def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkli
             'fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         )
     st.markdown(
-        f'<div class="nx-kpi" title="{html.escape(str(tooltip), quote=True)}">'
+        f'<div class="nx-kpi" aria-label="{html.escape(str(title), quote=True)}">'
         f'<div class="nx-kpi-label">{html.escape(str(title))}</div>'
         f'<div class="nx-kpi-value">{html.escape(str(value))}</div>{delta_html}{spark}</div>',
         unsafe_allow_html=True,
