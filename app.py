@@ -752,17 +752,37 @@ if page == "Overview":
 
     st.subheader("Data Coverage & Quality")
     qa, qb, qc, qd = st.columns(4, gap="small")
-    qa.metric("Missing account", f"{filtered['account'].isna().sum():,}")
-    qb.metric("Missing engagement date", f"{filtered['engage_date'].isna().sum():,}")
-    qc.metric("Missing close date", f"{filtered['close_date'].isna().sum():,}")
-    qd.metric("Missing won value", f"{filtered.loc[filtered['deal_stage'].eq('Won'), 'close_value'].isna().sum():,}")
+    quality_metrics = [
+        ("Missing account", int(filtered["account"].isna().sum()), len(filtered)),
+        ("Missing engagement date", int(filtered["engage_date"].isna().sum()), len(filtered)),
+        ("Missing close date", int(filtered["close_date"].isna().sum()), len(filtered)),
+        ("Missing won value", int(filtered.loc[filtered["deal_stage"].eq("Won"), "close_value"].isna().sum()), max(int(filtered["deal_stage"].eq("Won").sum()), 1)),
+    ]
+    for qcol, (qname, missing_count, denominator) in zip([qa, qb, qc, qd], quality_metrics):
+        pct = missing_count / max(denominator, 1) * 100
+        dot = "#B45309" if missing_count > 0 else "#1B4332"
+        with qcol:
+            st.markdown(
+                f'<div class="nx-card"><div class="nx-card-sub">{html.escape(qname)}</div>'
+                f'<div class="nx-kpi-value" style="margin:7px 0 4px">{missing_count:,}</div>'
+                f'<div class="nx-quality"><span class="nx-quality-dot" style="background:{dot}"></span>'
+                f'{pct:.1f}% of records</div></div>', unsafe_allow_html=True
+            )
     st.caption("Missing values are retained, not imputed. Undated records are included only in the full available date-range view.")
 
+    st.markdown('<div class="nx-ai-card">', unsafe_allow_html=True)
     st.subheader("AI Revenue Analyst")
     st.caption("Generate a report using exactly the records selected by the global filters.")
-    if st.button("Generate AI Insights", type="primary", key="overview_ai_button", icon=":material/auto_awesome:"):
+    ai_actions = st.columns([1.05, 1, 1, 1], gap="small", vertical_alignment="center")
+    ai_prompts = ["Explain monthly revenue dips", "Top product concentration risks", "Won vs. Lost cycle drivers"]
+    ai_focuses = [
+        "Explain monthly won-revenue dips and changes using the month-by-month revenue series; distinguish observed patterns from unsupported causes.",
+        "Assess product revenue concentration, top-product contribution and portfolio exposure using only the selected records.",
+        "Compare Won versus Lost sales-cycle medians and distributions; identify observed differences without asserting unsupported causality.",
+    ]
+    def run_overview_ai(focus=None):
         try:
-            report = generate_ai_report(filtered)
+            report = generate_ai_report(filtered, focus=focus)
             if report:
                 st.session_state["nx_ai_report"] = report
                 st.session_state["nx_ai_scope"] = scope_signature
@@ -772,6 +792,14 @@ if page == "Overview":
             st.error("AI analysis could not be completed. Check that GEMINI_API_KEY is valid and review the Streamlit app logs.")
             with st.expander("AI diagnostic information"):
                 st.code(f"Error type: {type(exc).__name__}")
+    with ai_actions[0]:
+        if st.button("Generate AI Insights", type="primary", key="overview_ai_button", icon=":material/auto_awesome:", use_container_width=True):
+            run_overview_ai()
+    for idx, (label, focus) in enumerate(zip(ai_prompts, ai_focuses), start=1):
+        with ai_actions[idx]:
+            if st.button(label, key=f"nx_ai_quick_{idx}", help="Generate a focused summary from the current filtered dataset.", use_container_width=True):
+                run_overview_ai(focus)
+    st.markdown('</div>', unsafe_allow_html=True)
     if st.session_state.get("nx_ai_report") and st.session_state.get("nx_ai_scope") == scope_signature:
         with st.expander("Latest AI insight report · current filters", expanded=True):
             st.markdown(st.session_state["nx_ai_report"])
@@ -927,22 +955,29 @@ if page in ["Overview", "Sales Team", "Product & Accounts"] and not filtered.emp
         won_cycle = cycle.loc[cycle["deal_stage"].eq("Won"), "cycle_days"]
         lost_cycle = cycle.loc[cycle["deal_stage"].eq("Lost"), "cycle_days"]
         c1, c2, c3, c4, c5 = st.columns(5, gap="small")
-        with c1: kpi_card("Median Sales Cycle", f"{med:.0f} days", tooltip="Median days from engagement to close for valid closed records.")
-        with c2: kpi_card("Average Sales Cycle", f"{avg:.1f} days", tooltip="Average days from engagement to close for valid closed records.")
-        with c3: kpi_card("Won Median Cycle", f"{won_cycle.median():.0f} days" if not won_cycle.empty else "N/A", tooltip="Median cycle for Won records only.")
-        with c4: kpi_card("Lost Median Cycle", f"{lost_cycle.median():.0f} days" if not lost_cycle.empty else "N/A", tooltip="Median cycle for Lost records only.")
-        with c5: kpi_card("Valid Closed Records", f"{len(cycle):,}", tooltip="Closed records with both dates present and valid sequence.")
+        with c1: kpi_card("Median Sales Cycle", f"{med:.0f} days", tooltip="Median days from engagement to close for valid closed records.", compact=True)
+        with c2: kpi_card("Average Sales Cycle", f"{avg:.1f} days", tooltip="Average days from engagement to close for valid closed records.", compact=True)
+        with c3: kpi_card("Won Median Cycle", f"{won_cycle.median():.0f} days" if not won_cycle.empty else "N/A", tooltip="Median cycle for Won records only.", compact=True)
+        with c4: kpi_card("Lost Median Cycle", f"{lost_cycle.median():.0f} days" if not lost_cycle.empty else "N/A", tooltip="Median cycle for Lost records only.", compact=True)
+        with c5: kpi_card("Valid Closed Records", f"{len(cycle):,}", tooltip="Closed records with both dates present and valid sequence.", compact=True)
         c_left, c_right = st.columns(2, gap="large")
         with c_left:
             cycle_summary = cycle.groupby("deal_stage", as_index=False)["cycle_days"].median()
+            cycle_summary["deal_stage"] = pd.Categorical(cycle_summary["deal_stage"], categories=["Won", "Lost"], ordered=True)
+            cycle_summary = cycle_summary.sort_values("deal_stage")
             cycle_fig = px.bar(cycle_summary, x="deal_stage", y="cycle_days", color="deal_stage",
                                color_discrete_map={"Won": "#1B4332", "Lost": "#B84A39"}, text_auto=".0f")
-            cycle_fig.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Median days", height=300)
+            cycle_fig.update_traces(width=0.45, marker_cornerradius=4)
+            cycle_fig.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Median days", height=300,
+                                    xaxis=dict(categoryorder="array", categoryarray=["Won", "Lost"]))
             show_chart("Median Cycle by Outcome", "Valid closed records only", cycle_fig, 300)
         with c_right:
-            cycle_box = px.box(cycle, x="deal_stage", y="cycle_days", color="deal_stage", points="outliers",
+            cycle_plot = cycle.copy()
+            cycle_plot["deal_stage"] = pd.Categorical(cycle_plot["deal_stage"], categories=["Won", "Lost"], ordered=True)
+            cycle_box = px.box(cycle_plot, x="deal_stage", y="cycle_days", color="deal_stage", points="outliers",
                                color_discrete_map={"Won": "#1B4332", "Lost": "#B84A39"})
-            cycle_box.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Days", height=300)
+            cycle_box.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Days", height=300,
+                                    xaxis=dict(categoryorder="array", categoryarray=["Won", "Lost"]))
             show_chart("Sales Cycle Distribution", "Spread of days from engagement to close", cycle_box, 300)
         if len(cycle) < 30:
             st.caption("Small sample: interpret the cycle comparison cautiously.")
@@ -966,9 +1001,16 @@ if page in ["Overview", "Sales Team", "Product & Accounts"] and not filtered.emp
     ]:
         share, top_value, total_value = top_share(frame, n)
         with col:
-            kpi_card(label, f"{share:.1f}%" if share is not None else "N/A",
-                     f"{money_compact(top_value, currency_symbol)} of {money_compact(total_value, currency_symbol)}",
-                     tooltip=f"Share of selected-scope won revenue attributed to the top {n} entities.")
+            with st.container(border=True):
+                shown_share = f"{share:.1f}%" if share is not None else "N/A"
+                bar_share = min(max(float(share or 0), 0), 100)
+                st.markdown(
+                    f'<div class="nx-card-title">{html.escape(label)}</div>'
+                    f'<div class="nx-kpi-value">{shown_share}</div>'
+                    f'<div class="nx-card-sub">{money_compact(top_value, currency_symbol)} of {money_compact(total_value, currency_symbol)}</div>'
+                    f'<div class="nx-progress"><span style="width:{bar_share:.1f}%"></span></div>',
+                    unsafe_allow_html=True,
+                )
     st.caption("Concentration is descriptive; it does not establish dependency or commercial risk on its own. Unassigned accounts are excluded from account concentration.")
 
 # ------------------------------
