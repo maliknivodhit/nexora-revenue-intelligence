@@ -220,7 +220,7 @@ def kpi_card(title, value, delta=None, delta_type="neutral", tooltip="", sparkli
             f'fill="none" stroke="{spark_color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         )
     st.markdown(
-        f'<div class="nx-kpi" aria-label="{html.escape(str(title), quote=True)}">'
+        f'<div class="nx-kpi{" nx-kpi-compact" if compact else ""}" aria-label="{html.escape(str(title), quote=True)}">'
         f'<div class="nx-kpi-label">{html.escape(str(title))}</div>'
         f'<div class="nx-kpi-value">{html.escape(str(value))}</div>{delta_html}{spark}</div>',
         unsafe_allow_html=True,
@@ -363,6 +363,21 @@ for key, options in [
 
 if not all_dates.empty and "nx_date_range" not in st.session_state:
     st.session_state["nx_date_range"] = (min_date, max_date)
+if "nx_timeframe" not in st.session_state:
+    st.session_state["nx_timeframe"] = "All"
+timeframe = st.session_state.get("nx_timeframe", "All")
+if not all_dates.empty and st.session_state.get("nx_timeframe_applied") != timeframe:
+    end_day = max_date
+    if timeframe == "30D":
+        start_day = max(min_date, end_day - timedelta(days=29))
+    elif timeframe == "90D":
+        start_day = max(min_date, end_day - timedelta(days=89))
+    elif timeframe == "YTD":
+        start_day = max(min_date, end_day.replace(month=1, day=1))
+    else:
+        start_day = min_date
+    st.session_state["nx_date_range"] = (start_day, end_day)
+    st.session_state["nx_timeframe_applied"] = timeframe
 
 with st.expander("Global Filters — All Selected", expanded=False):
     st.markdown('<div class="nx-filter-label">Global filters · apply across all workspaces</div>', unsafe_allow_html=True)
@@ -381,17 +396,31 @@ with st.expander("Global Filters — All Selected", expanded=False):
     with f6:
         selected_stages = st.multiselect("Deal stage", stages, key="nx_stages", placeholder="All stages")
     with f7:
-        if not all_dates.empty:
-            date_range = st.date_input("Date range", min_value=min_date, max_value=max_date, key="nx_date_range", format="YYYY-MM-DD")
-        else:
-            date_range = ()
+        st.caption("Date range is managed from the Overview header.")
+        date_range = st.session_state.get("nx_date_range", (min_date, max_date)) if not all_dates.empty else ()
     with f8:
         currency_symbol = st.selectbox("Revenue unit", ["Unspecified", "₹", "$", "€", "£"], index=0, help="Only select a symbol if you have independently verified the source dataset currency.")
     reset_col, _ = st.columns([1, 7])
     with reset_col:
         if st.button("Reset filters", key="nx_reset_filters", icon=":material/restart_alt:", use_container_width=True):
             set_all_filters()
+            st.session_state["nx_timeframe"] = "All"
+            st.session_state["nx_timeframe_applied"] = "All"
             st.rerun()
+
+active_filter_chips = []
+for label, chosen, available in [
+    ("Region", selected_regions, regions), ("Manager", selected_managers, managers),
+    ("Rep", selected_agents, agents), ("Product", selected_products, products),
+    ("Sector", selected_sectors, sectors), ("Stage", selected_stages, stages),
+]:
+    if len(chosen) < len(available):
+        for item in chosen:
+            active_filter_chips.append(f'<span class="nx-filter-chip">{html.escape(label)}: {html.escape(str(item))}</span>')
+if isinstance(date_range, (tuple, list)) and len(date_range) == 2 and (date_range[0] != min_date or date_range[1] != max_date):
+    active_filter_chips.append(f'<span class="nx-filter-chip">Date: {date_range[0]} – {date_range[1]}</span>')
+if active_filter_chips:
+    st.markdown('<div class="nx-filter-chips"><span class="nx-filter-chip-label">Active filters</span>' + ''.join(active_filter_chips) + '</div>', unsafe_allow_html=True)
 
 # ------------------------------
 # Apply global filters
@@ -448,12 +477,13 @@ scope_signature = json.dumps({
     "regions": selected_regions, "managers": selected_managers, "agents": selected_agents,
     "products": selected_products, "sectors": selected_sectors, "stages": selected_stages,
     "date_range": [str(x) for x in date_range] if isinstance(date_range, (tuple, list)) else str(date_range),
+    "timeframe": st.session_state.get("nx_timeframe", "All"),
 }, sort_keys=True, default=str)
 
 # ------------------------------
 # AI report function (available on Overview and AI Insights)
 # ------------------------------
-def generate_ai_report(frame):
+def generate_ai_report(frame, focus=None):
     api_key = get_secret_value("GEMINI_API_KEY")
     if not api_key:
         st.error("GEMINI_API_KEY is not configured. Add it to your local .env or deployment secrets.")
@@ -487,6 +517,8 @@ MANAGERS:
 SECTORS:
 {sector.to_string(index=False)}
 RULES: This is historical 2016–2017 data, not current performance. Distinguish opportunity records from customers. Revenue is not profit. Currency is unconfirmed. Open means historical Prospecting/Engaging records, not open today. Do not infer causes without evidence. Flag small samples and missing data. Do not invent figures or causal claims. State when a comparison is unavailable.
+FOCUSED QUESTION: {focus or "Provide a balanced overview across revenue, conversion, regional performance, products, sales cycle and data quality."}
+Prioritise the focused question above while grounding every observation in the supplied filtered data.
 REPORT: Executive summary; KPI analysis; regional/manager observations; product/sector observations; sales-cycle and concentration observations; 3 practical recommendations with evidence, implication, action and measurement; further data required. Concise professional Markdown.
 """
     with st.spinner("NEXORA AI is analysing the selected records…"):
