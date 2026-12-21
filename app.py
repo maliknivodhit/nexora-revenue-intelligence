@@ -92,6 +92,7 @@ header[data-testid="stHeader"],[data-testid="stHeader"]{display:none!important;h
 .nx-quality-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:0 0 7px}
 .nx-ai-marker{display:none}
 div[data-testid="stVerticalBlockBorderWrapper"]:has(.nx-ai-marker){background:#F1F5F2!important;border:1px solid #D8E2DC!important;border-left:3px solid #1B4332!important;border-radius:8px!important}
+div[data-testid="stVerticalBlockBorderWrapper"]:has(.nx-ai-marker) [data-testid="stButton"] button:not([kind="primary"]){border-radius:99px!important;background:#ECEAE4!important;border-color:#ECEAE4!important;color:#141413!important;font-size:.68rem!important;min-height:1.9rem!important}
 .nx-card{background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:16px!important;box-shadow:none!important}
 [data-testid="stVerticalBlockBorderWrapper"]{background:var(--white)!important;border:1px solid var(--line)!important;border-radius:6px!important;padding:12px 14px!important;box-shadow:none!important}
 [data-testid="stVerticalBlockBorderWrapper"]>div{gap:.45rem!important}
@@ -980,7 +981,11 @@ if page in ["Overview", "Sales Team", "Product & Accounts"] and not filtered.emp
             cycle_summary = cycle_summary.sort_values("deal_stage")
             cycle_fig = px.bar(cycle_summary, x="deal_stage", y="cycle_days", color="deal_stage",
                                color_discrete_map={"Won": "#1B4332", "Lost": "#B84A39"}, text_auto=".0f")
-            cycle_fig.update_traces(width=0.45, marker_cornerradius=4)
+            cycle_fig.update_traces(width=0.45)
+            try:
+                cycle_fig.update_traces(marker_cornerradius=4)
+            except Exception:
+                pass
             cycle_fig.update_layout(showlegend=False, xaxis_title="Outcome", yaxis_title="Median days", height=300,
                                     xaxis=dict(categoryorder="array", categoryarray=["Won", "Lost"]))
             show_chart("Median Cycle by Outcome", "Valid closed records only", cycle_fig, 300)
