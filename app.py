@@ -274,6 +274,60 @@ h3 {font-size:1.08rem!important;}
  .nx-kpi {min-height:145px!important;height:145px!important;padding:15px!important;}
 }
 
+/* NEXORA v11.2 layout corrections: header actions, navigation and charts */
+[data-testid="stHeader"] {display:none!important;height:0!important;min-height:0!important;}
+[data-testid="stAppViewContainer"] > .main > .block-container {
+ padding-top:1.35rem!important; max-width:1600px!important;
+}
+.nx-topline {position:relative!important;z-index:1!important;}
+.nx-breadcrumb {font-size:.66rem!important;letter-spacing:.11em!important;color:#7F9AB7!important;}
+.nx-breadcrumb span {color:#405873!important;padding:0 .25rem;}
+.nx-page-title {line-height:1.15!important;margin:7px 0 5px!important;}
+.nx-updated {font-size:.68rem!important;color:#7189A5!important;text-align:left!important;margin-top:9px!important;}
+[data-testid="stPopover"] > button, [data-testid="stPopover"] button {
+ min-height:2.7rem!important;white-space:nowrap!important;
+}
+[data-testid="stPopoverBody"] {min-width:230px!important;background:#101C2D!important;border:1px solid rgba(130,169,208,.22)!important;border-radius:13px!important;}
+[data-testid="stPlotlyChart"] {width:100%!important;min-width:0!important;overflow:visible!important;margin:0!important;}
+[data-testid="stPlotlyChart"] > div {width:100%!important;min-width:0!important;}
+[data-testid="stPlotlyChart"] .js-plotly-plot, [data-testid="stPlotlyChart"] .plot-container,
+[data-testid="stPlotlyChart"] .svg-container {max-width:100%!important;}
+.nx-card-title {margin-top:3px!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] > label {display:none!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {gap:7px!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label {
+ display:flex!important;align-items:center!important;gap:11px!important;
+ min-height:45px!important;padding:0 13px!important;margin:0!important;
+ border:1px solid transparent!important;border-radius:11px!important;
+ background:transparent!important;color:#AFC2D8!important;
+ transition:all .18s ease!important;cursor:pointer!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:hover {
+ background:rgba(47,105,157,.17)!important;border-color:rgba(91,180,235,.20)!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) {
+ background:linear-gradient(100deg,rgba(23,117,169,.28),rgba(35,67,105,.20))!important;
+ border-color:rgba(80,188,235,.32)!important;color:#F0FAFF!important;
+ box-shadow:inset 3px 0 0 #55D6F5!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label > div:first-child {
+ display:none!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label p {
+ color:inherit!important;font-size:.84rem!important;font-weight:650!important;margin:0!important;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] > label:has(input:checked) p {color:#F0FAFF!important;}
+[data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] input {display:none!important;}
+[data-testid="stSidebar"] .nx-side-label {font-size:.65rem!important;letter-spacing:.16em!important;margin:18px 8px 10px!important;}
+@media(max-width:1050px) {
+ .block-container {padding-left:1rem!important;padding-right:1rem!important;}
+ [data-testid="stPlotlyChart"] {overflow-x:auto!important;}
+}
+@media(max-width:720px) {
+ .nx-page-title {font-size:1.45rem!important;}
+ .nx-updated {margin-top:5px!important;}
+}
+
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -303,8 +357,9 @@ def style_fig(fig, height=320):
         template="plotly_dark", height=height,
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Inter, Arial, sans-serif", color="#CBD5E1", size=12),
-        margin=dict(l=12, r=12, t=8, b=12), title=None,
-        legend=dict(orientation="h", y=-0.20, x=0, font=dict(color="#CBD5E1", size=10)),
+        margin=dict(l=18, r=26, t=18, b=58), title=None, autosize=True,
+        legend=dict(orientation="h", y=-0.30, x=0, xanchor="left", yanchor="top",
+                    font=dict(color="#CBD5E1", size=10), bgcolor="rgba(0,0,0,0)"),
         hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC")),
         uniformtext_minsize=10, uniformtext_mode="hide",
     )
@@ -450,23 +505,14 @@ st.sidebar.markdown(
 )
 st.sidebar.caption("Historical CRM analytics workspace")
 st.sidebar.divider()
-st.sidebar.markdown('<div class="nx-side-label">Workspace</div>', unsafe_allow_html=True)
-nav_items = [
-    ("Overview", ":material/dashboard:"),
-    ("Sales Team", ":material/groups:"),
-    ("Product & Accounts", ":material/inventory_2:"),
-    ("Opportunity Explorer", ":material/search:"),
-    ("AI Insights", ":material/auto_awesome:"),
-]
-for label, icon in nav_items:
-    if st.sidebar.button(
-        label, key=f"nav_{label}", icon=icon,
-        type="primary" if st.session_state["nx_page"] == label else "secondary",
-        use_container_width=True,
-    ):
-        st.session_state["nx_page"] = label
-        st.rerun()
-page = st.session_state["nx_page"]
+st.sidebar.markdown('<div class="nx-side-label">WORKSPACE</div>', unsafe_allow_html=True)
+nav_items = ["Overview", "Sales Team", "Product & Accounts", "Opportunity Explorer", "AI Insights"]
+page = st.sidebar.radio(
+    "Workspace navigation", nav_items,
+    index=nav_items.index(st.session_state["nx_page"]) if st.session_state["nx_page"] in nav_items else 0,
+    key="nx_workspace_navigation", label_visibility="collapsed",
+)
+st.session_state["nx_page"] = page
 
 st.sidebar.divider()
 st.sidebar.markdown('<div class="nx-side-label">Global filters</div>', unsafe_allow_html=True)
@@ -639,36 +685,38 @@ REPORT: Executive summary; KPI analysis; regional/manager observations; product/
 # ------------------------------
 # Header: one title, no duplicate hero
 # ------------------------------
-head_left, head_right = st.columns([5, 2])
+head_left, head_right = st.columns([7, 3], gap="medium")
 with head_left:
     st.markdown(
-        f'<div class="nx-breadcrumb">NEXORA / Revenue Intelligence / Historical CRM</div>'
+        f'<div class="nx-breadcrumb">NEXORA <span> / </span> REVENUE INTELLIGENCE <span> / </span> HISTORICAL CRM</div>'
         f'<div class="nx-page-title">{html.escape(page)}</div>'
-        '<div class="nx-subtitle">Historical sales performance, conversion and revenue intelligence.</div>',
+        '<div class="nx-subtitle">Historical sales performance, conversion and revenue intelligence.</div>'
+        f'<div class="nx-updated">Workspace session · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>',
         unsafe_allow_html=True,
     )
 with head_right:
-    st.markdown(f'<div class="nx-updated">Workspace session · {datetime.now().strftime("%d %b %Y, %H:%M")}</div>', unsafe_allow_html=True)
-    with st.popover("Export", use_container_width=True, icon=":material/download:"):
-        st.download_button(
-            "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
-            file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
-        )
-        try:
-            excel_buffer = BytesIO()
-            with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
-                filtered.to_excel(writer, index=False, sheet_name="Filtered Opportunities")
+    action_export, action_refresh = st.columns([1.15, 1], gap="small")
+    with action_export:
+        with st.popover("Export", use_container_width=True, icon=":material/download:"):
             st.download_button(
-                "Download Excel", data=excel_buffer.getvalue(),
-                file_name="nexora_filtered_sales.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
+                "Download CSV", data=filtered.to_csv(index=False).encode("utf-8"),
+                file_name="nexora_filtered_sales.csv", mime="text/csv", use_container_width=True,
             )
-        except Exception:
-            st.caption("Excel export requires openpyxl. CSV export is available.")
-    if st.button("Refresh", icon=":material/refresh:", use_container_width=True):
-        st.cache_data.clear()
-        st.rerun()
+            try:
+                excel_buffer = BytesIO()
+                with pd.ExcelWriter(excel_buffer, engine="openpyxl") as writer:
+                    filtered.to_excel(writer, index=False, sheet_name="Filtered Opportunities")
+                st.download_button(
+                    "Download Excel", data=excel_buffer.getvalue(),
+                    file_name="nexora_filtered_sales.xlsx",
+                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                )
+            except Exception:
+                st.caption("Excel export requires openpyxl. CSV export is available.")
+    with action_refresh:
+        if st.button("Refresh", icon=":material/refresh:", use_container_width=True):
+            st.cache_data.clear()
+            st.rerun()
 
 st.markdown(
     '<div class="nx-info">ⓘ Revenue values retain the dataset’s numeric units. The source does not confirm a currency; choose a symbol in the sidebar only if independently verified.</div>',
